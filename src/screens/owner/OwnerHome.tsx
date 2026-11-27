@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Avatar, Button, Chip, EmptyState, ListGroup, PageHeader, ScoreBadge, Section, StatTile } from '@/components/ui';
 import { StatusBadge } from '@/components/PetCard';
 import { useCurrentUser } from '@/services/auth';
-import { answerInterest, useInterestsForOwner } from '@/services/match';
+import { answerInterest, undoRejectInterest, useInterestsForOwner } from '@/services/match';
 import { formatDate, respondAdoption, useAdoptionsForOwner } from '@/services/adoptions';
 import { findDirectThread } from '@/services/chat';
 import { markAdopted } from '@/services/publications';
@@ -38,6 +38,23 @@ export function OwnerHome() {
   const accept = (id: string, adopterName: string, petName: string) => {
     answerInterest(id, true);
     toast({ title: `¡Match con ${adopterName}!`, body: `Ya pueden conversar sobre ${petName}.`, emoji: '🎉', tone: 'success' });
+  };
+
+  // Rejecting is reversible for a few seconds instead of asking first: same number of clicks, safe against a slip (UX-02).
+  const reject = (id: string, adopterName: string, petName: string) => {
+    answerInterest(id, false);
+    toast({
+      title: `Descartaste el interés de ${adopterName}`,
+      body: `No verá una respuesta por ${petName}.`,
+      emoji: '🙅',
+      duration: 5000,
+      action: {
+        label: 'Deshacer',
+        onClick: () => {
+          if (undoRejectInterest(id)) toast({ title: 'Interés restaurado', body: `${adopterName} vuelve a tus interesados.`, emoji: '↩️', duration: 2500 });
+        },
+      },
+    });
   };
 
   const onRequest = async (id: string, status: 'aceptada' | 'rechazada', who: string) => {
@@ -84,35 +101,38 @@ export function OwnerHome() {
               const a = person(i.adopterId);
               const p = pet(i.petId);
               return (
-                <li key={i.id} className="flex items-center gap-3 px-4 py-3">
-                  <Avatar src={a?.avatar} name={a?.name ?? '?'} size={48} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-cocoa-900">
-                      {i.super && '⭐ '}
-                      {a?.name}
-                    </p>
-                    <p className="text-sm leading-snug text-cocoa-500">quiere conocer a {p?.name}</p>
-                    <ScoreBadge score={i.score} className="mt-1.5 !px-2 !py-0.5 text-xs" />
+                <li key={i.id} className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar src={a?.avatar} name={a?.name ?? '?'} size={48} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold text-cocoa-900">
+                        {i.super && '⭐ '}
+                        {a?.name}
+                      </p>
+                      <p className="text-sm leading-snug text-cocoa-500">quiere conocer a {p?.name}</p>
+                      <ScoreBadge score={i.score} className="mt-1.5 !px-2 !py-0.5 text-xs" />
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Rechazar"
-                    title="Rechazar"
-                    onClick={() => answerInterest(i.id, false)}
-                    className="pressable surface-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-cocoa-500 hover:text-coral-600"
-                  >
-                    <X size={18} />
-                  </button>
-                  <Button
-                    variant="like"
-                    aria-label="Aceptar y hacer Match"
-                    title="Aceptar y hacer Match"
-                    data-tour="owner-accept-interest"
-                    className="!h-11 !w-11 !px-0"
-                    onClick={() => accept(i.id, a?.name ?? '', p?.name ?? '')}
-                  >
-                    <Check size={20} strokeWidth={2.6} />
-                  </Button>
+                  <div className="mt-3 flex gap-2">
+                    <Button
+                      variant="outline"
+                      icon={<X size={18} aria-hidden />}
+                      aria-label="Rechazar"
+                      onClick={() => reject(i.id, a?.name ?? 'el adoptante', p?.name ?? 'la mascota')}
+                    >
+                      Rechazar
+                    </Button>
+                    <Button
+                      variant="like"
+                      icon={<Check size={18} strokeWidth={2.6} aria-hidden />}
+                      aria-label="Aceptar y hacer Match"
+                      data-tour="owner-accept-interest"
+                      className="min-w-0 flex-1"
+                      onClick={() => accept(i.id, a?.name ?? '', p?.name ?? '')}
+                    >
+                      Aceptar y hacer Match
+                    </Button>
+                  </div>
                 </li>
               );
             })}
