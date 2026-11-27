@@ -4,7 +4,7 @@ import { Button, Chip, EmptyState, PageHeader, Sheet, Skeleton } from '@/compone
 import { PetCard } from '@/components/PetCard';
 import { formatKm } from '@/lib/match';
 import { DISTRICTS, districtByName } from '@/data/districts';
-import { isAvailable, usePets } from '@/services/pets';
+import { ageExact, isAvailable, SEX_LABEL, SIZE_LABEL, SPECIES_LABEL, usePets } from '@/services/pets';
 import { breedsOf, EMPTY_FILTERS, filterPets, nearbyPets, type PetFilters } from '@/services/search';
 import { toast } from '@/services/ui';
 import type { GeoPoint, Sex, Size, Species } from '@/types';
@@ -99,6 +99,28 @@ export function Browse() {
   const activeCount =
     applied.species.length + applied.breeds.length + applied.sex.length + applied.sizes.length + (applied.ageMin != null ? 1 : 0) + (applied.ageMax != null ? 1 : 0);
 
+  // Active filters, visible without reopening the sheet (UX-11). Each one can be removed on its own.
+  const activeChips: { key: string; label: string; remove: () => void }[] = [
+    ...applied.species.map((v) => ({ key: `sp-${v}`, label: SPECIES_LABEL[v], remove: () => setApplied((a) => ({ ...a, species: a.species.filter((x) => x !== v) })) })),
+    ...applied.breeds.map((v) => ({ key: `br-${v}`, label: v, remove: () => setApplied((a) => ({ ...a, breeds: a.breeds.filter((x) => x !== v) })) })),
+    ...applied.sex.map((v) => ({ key: `sx-${v}`, label: SEX_LABEL[v], remove: () => setApplied((a) => ({ ...a, sex: a.sex.filter((x) => x !== v) })) })),
+    ...applied.sizes.map((v) => ({ key: `sz-${v}`, label: SIZE_LABEL[v], remove: () => setApplied((a) => ({ ...a, sizes: a.sizes.filter((x) => x !== v) })) })),
+    ...(applied.ageMin != null ? [{ key: 'amin', label: `Desde ${ageExact(applied.ageMin)}`, remove: () => setApplied((a) => ({ ...a, ageMin: null })) }] : []),
+    ...(applied.ageMax != null ? [{ key: 'amax', label: `Hasta ${ageExact(applied.ageMax)}`, remove: () => setApplied((a) => ({ ...a, ageMax: null })) }] : []),
+  ];
+  const chipRow = activeChips.length > 0 && (
+    <ul className="mb-3 flex flex-wrap gap-2 px-1" aria-label="Filtros aplicados">
+      {activeChips.map((c) => (
+        <li key={c.key} className="inline-flex items-center gap-1 rounded-full bg-terra-100 py-0.5 pl-3 pr-0.5 text-sm font-bold text-terra-600">
+          {c.label}
+          <button type="button" aria-label={`Quitar filtro: ${c.label}`} onClick={c.remove} className="pressable inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-terra/10">
+            <X size={14} aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   const emptyMessage = origin
     ? 'No se encontraron mascotas cercanas'
     : available.length === 0
@@ -112,7 +134,7 @@ export function Browse() {
         subtitle="Cada mascota merece una segunda oportunidad ♥"
       />
 
-      <div className="surface-2 mb-5 space-y-4 rounded-3xl p-4" data-hu="HU-05">
+      <div className="surface-2 mb-5 space-y-4 rounded-3xl p-4 [.unframed_&]:max-w-xl" data-hu="HU-05">
         <p className="font-display text-lg font-bold text-cocoa-900">📍 Buscar por cercanía</p>
         <Button variant="soft" block size="sm" icon={<LocateFixed size={16} />} onClick={useMyLocation} disabled={locating}>
           {locating ? 'Buscando…' : 'Usar mi ubicación actual'}
@@ -169,11 +191,29 @@ export function Browse() {
       {results.length === 0 ? (
         <>
           <div className="flex justify-end px-1">
-            <Button variant={activeCount ? 'primary' : 'outline'} size="sm" icon={<SlidersHorizontal size={16} />} onClick={openFilters}>
+            <Button variant={activeCount ? 'primary' : 'outline'} size="sm" className="shrink-0 whitespace-nowrap" icon={<SlidersHorizontal size={16} />} onClick={openFilters}>
               Filtros{activeCount ? ` (${activeCount})` : ''}
             </Button>
           </div>
-          <EmptyState emoji="🐾" title={emptyMessage} body={origin ? 'Prueba con un radio más amplio o cambia de distrito.' : 'Vuelve pronto: los albergues publican nuevas mascotas cada semana.'} />
+          {chipRow}
+          <EmptyState
+            emoji="🐾"
+            title={emptyMessage}
+            body={
+              origin
+                ? 'Prueba con un radio más amplio o cambia de distrito.'
+                : activeCount > 0
+                  ? 'Quita algún filtro para ver más mascotas.'
+                  : 'Vuelve pronto: los albergues publican nuevas mascotas cada semana.'
+            }
+            action={
+              activeCount > 0 ? (
+                <Button variant="soft" size="sm" onClick={clearFilters}>
+                  Quitar filtros
+                </Button>
+              ) : undefined
+            }
+          />
         </>
       ) : (
         <>
@@ -181,10 +221,11 @@ export function Browse() {
             <p className="text-sm font-semibold tabular-nums text-cocoa-500">
               {results.length} {results.length === 1 ? 'mascota' : 'mascotas'}
             </p>
-            <Button variant={activeCount ? 'primary' : 'outline'} size="sm" icon={<SlidersHorizontal size={16} />} onClick={openFilters}>
+            <Button variant={activeCount ? 'primary' : 'outline'} size="sm" className="shrink-0 whitespace-nowrap" icon={<SlidersHorizontal size={16} />} onClick={openFilters}>
               Filtros{activeCount ? ` (${activeCount})` : ''}
             </Button>
           </div>
+          {chipRow}
           <div className="grid grid-cols-2 gap-3 [.unframed_&]:grid-cols-3 [.unframed_&]:gap-4 xl:[.unframed_&]:grid-cols-4">
             {results.map(({ pet, distanceKm }) => (
               <PetCard key={pet.id} pet={pet} distance={distanceKm != null ? formatKm(distanceKm) : undefined} />
@@ -238,6 +279,11 @@ export function Browse() {
                 onChange={(e) => setDraft((d) => ({ ...d, ageMax: e.target.value === '' ? null : Number(e.target.value) }))}
               />
             </div>
+            <p className="mt-1.5 text-xs text-cocoa-600">
+              {draft.ageMin == null && draft.ageMax == null
+                ? '1 año = 12 meses'
+                : [draft.ageMin != null && `Desde ${ageExact(draft.ageMin)}`, draft.ageMax != null && `hasta ${ageExact(draft.ageMax)}`].filter(Boolean).join(' ')}
+            </p>
           </div>
           <div>
             <p className="label">Sexo</p>
