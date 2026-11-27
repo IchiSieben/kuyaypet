@@ -128,7 +128,7 @@ test('UX-01: con 6 pestañas, ninguna etiqueta de la barra inferior queda recort
     const clipped = await page.evaluate(() => {
       const nav = document.querySelector('nav[aria-label="Navegación principal"]')!;
       const box = (nav.closest('[data-testid="device-frame"]') ?? nav).getBoundingClientRect();
-      return [...nav.querySelectorAll('a')]
+      return Array.from(nav.querySelectorAll('a'))
         .filter((a) => { const r = a.getBoundingClientRect(); return r.left < box.left - 0.5 || r.right > box.right + 0.5 || a.scrollWidth > a.clientWidth + 1; })
         .map((a) => a.textContent?.trim());
     });
