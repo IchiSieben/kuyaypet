@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestión de cambios en KuyayPet · SC-2026-003</title>
+<meta name="description" content="Presentación de clase: la solicitud de cambio SC-2026-003 «Finalizar conversación» en KuyayPet.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="progress" aria-hidden="true"><i></i></div>
+
+<header class="bar top">
+  <div class="brand"><img src="assets/logo.svg" alt=""><span>KuyayPet · Gestión de cambios</span></div>
+</header>
+
+<main id="deck" aria-live="polite"></main>
+
+<aside id="notes" role="region" aria-label="Notas del orador" hidden>
+  <h4>Notas del orador</h4>
+  <p id="notes-text"></p>
+</aside>
+
+<nav class="bar bottom" aria-label="Controles de la presentación">
+  <div class="grp">
+    <button class="btn" id="btn-notes" type="button" aria-pressed="false">Notas <kbd>N</kbd></button>
+  </div>
+  <div class="grp">
+    <button class="btn icon" id="btn-prev" type="button" aria-label="Anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span id="counter" aria-live="polite">0 / 0</span>
+    <button class="btn icon" id="btn-next" type="button" aria-label="Siguiente">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+  <div class="grp">
+    <button class="btn" id="btn-mode" type="button" aria-pressed="false"><span id="mode-label">Pantalla completa</span> <kbd>F</kbd></button>
+  </div>
+</nav>
+
+<script src="assets/sc004.js"></script>
+<script src="assets/slides.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
