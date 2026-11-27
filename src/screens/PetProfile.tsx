@@ -58,6 +58,9 @@ export function PetProfile() {
   const owner = useUser(pet?.ownerId);
   const user = useCurrentUser();
   const navigate = useNavigate();
+  // The photo glides from the card to the profile only inside the phone frame; on the full-width desktop layout
+  // (HU-02) the profile is laid out directly, so no shared-element animation scales the photo mid-flight.
+  const heroLayoutId = window.matchMedia('(min-width: 1024px)').matches ? undefined : petHeroId(pet?.id ?? '');
   const match = useMatch(user?.profile, pet);
   const [photo, setPhoto] = useState(0);
   const [reporting, setReporting] = useState(false);
@@ -117,7 +120,7 @@ export function PetProfile() {
       <div className="scroll-area flex-1 pb-4">
        <div className="[.unframed_&]:mx-auto [.unframed_&]:grid [.unframed_&]:max-w-5xl [.unframed_&]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] [.unframed_&]:items-start [.unframed_&]:gap-8 [.unframed_&]:p-6">
         {/* carousel */}
-        <motion.div layoutId={petHeroId(pet.id)} className="relative aspect-[4/3.6] bg-cocoa [.unframed_&]:sticky [.unframed_&]:top-0 [.unframed_&]:overflow-hidden [.unframed_&]:rounded-3xl">
+        <motion.div layoutId={heroLayoutId} className="relative aspect-[4/3.6] bg-cocoa [.unframed_&]:sticky [.unframed_&]:top-0 [.unframed_&]:overflow-hidden [.unframed_&]:rounded-3xl">
           <AnimatePresence mode="wait">
             <motion.img key={photo} src={photos[photo]} alt={`Foto ${photo + 1} de ${pet.name}`} className="h-full w-full object-cover" initial={{ opacity: 0.4, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0.4 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} />
           </AnimatePresence>

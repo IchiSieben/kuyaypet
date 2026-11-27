@@ -202,37 +202,39 @@ export function OwnerHome() {
           <ListGroup>
             {pets.map((p) => (
               <li key={p.id} className="px-4 py-3.5">
-                <Link to={`/mascota/${p.id}`} className="pressable flex items-center gap-3.5">
-                  <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-cream-200">
-                    <img src={p.photos[0]} alt="" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-lg font-bold leading-tight text-cocoa-900">{p.name}</p>
-                    <p className="truncate text-sm text-cocoa-500">
-                      {p.breed} · {ageLabel(p.ageMonths)}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      <Chip tone={APPROVAL[p.approval].tone} className="!px-2 !py-0.5 text-xs">
-                        {APPROVAL[p.approval].label}
-                      </Chip>
-                      <StatusBadge pet={p} />
+                <div className="-m-1 overflow-hidden p-1">
+                  <Link to={`/mascota/${p.id}`} className="pressable flex items-center gap-3.5">
+                    <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-cream-200">
+                      <img src={p.photos[0]} alt="" className="h-full w-full object-cover" />
                     </div>
-                  </div>
-                </Link>
-                <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
-                  <Link
-                    to={`/responsable/editar/${p.id}`}
-                    className="pressable inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-cocoa/15 bg-white/80 px-4 font-display text-sm font-bold text-cocoa shadow-hairline hover:border-terra/60 hover:text-terra"
-                  >
-                    Editar información
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-display text-lg font-bold leading-tight text-cocoa-900">{p.name}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <Chip tone={APPROVAL[p.approval].tone} className="!px-2 !py-0.5 text-xs">
+                          {APPROVAL[p.approval].label}
+                        </Chip>
+                        <StatusBadge pet={p} />
+                      </div>
+                      <p className="mt-1 truncate text-sm text-cocoa-500">
+                        {p.breed} · {ageLabel(p.ageMonths)}
+                      </p>
+                    </div>
                   </Link>
-                  {p.status === 'disponible' ? (
-                    <Button size="sm" variant="soft" className="whitespace-nowrap" onClick={() => onMarkAdopted(p.id, p.name)}>
-                      Marcar como adoptada
-                    </Button>
-                  ) : (
-                    <span />
-                  )}
+                  <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
+                    <Link
+                      to={`/responsable/editar/${p.id}`}
+                      className="pressable inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-cocoa/15 bg-white/80 px-4 font-display text-sm font-bold text-cocoa shadow-hairline hover:border-terra/60 hover:text-terra"
+                    >
+                      Editar información
+                    </Link>
+                    {p.status === 'disponible' ? (
+                      <Button size="sm" variant="soft" className="whitespace-nowrap" onClick={() => onMarkAdopted(p.id, p.name)}>
+                        Marcar como adoptada
+                      </Button>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
                 </div>
               </li>
             ))}
