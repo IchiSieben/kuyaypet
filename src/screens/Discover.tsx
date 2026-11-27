@@ -1,10 +1,10 @@
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { Heart, Info, MapPin, RotateCcw, Star, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { rankDeck, formatKm, type DeckEntry } from '@/lib/match';
 import { useCurrentUser } from '@/services/auth';
-import { recordSwipe, seenPetIds } from '@/services/match';
+import { recordSwipe, seenPetIds, undoSwipe, type SwipeReceipt } from '@/services/match';
 import { ageLabel, usePets } from '@/services/pets';
 import { toast, useUi } from '@/services/ui';
 import { Button, EmptyState, ScoreBadge } from '@/components/ui';
@@ -31,6 +31,10 @@ export function Discover() {
     [user?.id, user?.profile, round, pinned],
   );
   const [index, setIndex] = useState(0);
+  // Swipes made in this visit, newest last. Each carries what it created so the service can revert it (UX-03).
+  const [history, setHistory] = useState<{ receipt: SwipeReceipt; name: string }[]>([]);
+  const historyRef = useRef(history);
+  historyRef.current = history;
 
   if (!user) return null;
   if (!user.profile)
@@ -49,11 +53,28 @@ export function Discover() {
   const next = deck[index + 1];
   const nextNext = deck[index + 2];
 
+  const undo = (item?: { receipt: SwipeReceipt; name: string }) => {
+    const target = item ?? historyRef.current.at(-1);
+    if (!target) return;
+    const result = undoSwipe(target.receipt);
+    setHistory((h) => h.filter((x) => x.receipt.interactionId !== target.receipt.interactionId));
+    if (result.ok) {
+      setIndex((i) => Math.max(0, i - 1));
+      toast({ title: `${target.name} vuelve a tu baraja`, emoji: '↩️', placement: 'top', duration: 2500 });
+    } else if (result.reason === 'match') {
+      toast({ title: 'Ya no se puede deshacer', body: `${target.name} ya hizo Match contigo: el responsable aceptó tu interés.`, emoji: '💞', placement: 'top' });
+    }
+  };
+
   const onSwipe = (entry: DeckEntry, kind: InteractionKind) => {
-    recordSwipe(user, entry.pet.id, kind);
-    if (kind === 'like') toast({ title: `Te gusta ${entry.pet.name}`, body: 'Avisamos a su responsable. Si acepta, ¡es Match!', emoji: '💗' });
-    if (kind === 'superlike') toast({ title: `¡Súper Kuyay para ${entry.pet.name}!`, body: 'Tu interés llega destacado al responsable.', emoji: '⭐' });
-    if (kind === 'dislike') toast({ title: 'Siguiente', body: `No te mostraremos a ${entry.pet.name} de nuevo.`, emoji: '👋' });
+    const receipt = recordSwipe(user, entry.pet.id, kind);
+    const item = receipt && { receipt, name: entry.pet.name };
+    if (item) setHistory((h) => [...h, item]);
+    const action = item && { label: 'Deshacer', onClick: () => undo(item) };
+    const base = { placement: 'top' as const, duration: 5000, action };
+    if (kind === 'like') toast({ title: `Te gusta ${entry.pet.name}`, body: 'Avisamos a su responsable. Si acepta, ¡es Match!', emoji: '💗', ...base });
+    if (kind === 'superlike') toast({ title: `¡Súper Kuyay para ${entry.pet.name}!`, body: 'Tu interés llega destacado al responsable.', emoji: '⭐', ...base });
+    if (kind === 'dislike') toast({ title: 'Siguiente', body: `No te mostraremos a ${entry.pet.name} de nuevo.`, emoji: '👋', ...base });
     setIndex((i) => i + 1);
   };
 
@@ -89,6 +110,7 @@ export function Discover() {
                   icon={<RotateCcw size={18} />}
                   onClick={() => {
                     setIndex(0);
+                    setHistory([]);
                     setRound((r) => r + 1);
                   }}
                 >
@@ -100,17 +122,24 @@ export function Discover() {
         )}
       </div>
 
-      {current && (
-        <div className="mt-3.5 flex items-center justify-center gap-6">
-          <RoundButton label="No me gusta" onClick={() => swipeProgrammatic('dislike')} className="h-16 w-16 bg-white text-cocoa-500 ring-1 ring-cocoa/[.06] hover:text-cocoa">
-            <X size={30} strokeWidth={3} />
+      {(current || history.length > 0) && (
+        <div className="mt-3.5 flex items-center justify-center gap-5">
+          <RoundButton label="Deshacer" onClick={() => undo()} disabled={history.length === 0} className="h-11 w-11 bg-white text-cocoa-700 ring-1 ring-cocoa/[.06] disabled:opacity-40">
+            <RotateCcw size={20} strokeWidth={2.4} />
           </RoundButton>
-          <RoundButton label="Súper Kuyay" onClick={() => swipeProgrammatic('superlike')} className="h-12 w-12 bg-white text-honey ring-1 ring-cocoa/[.06]">
-            <Star size={22} fill="currentColor" />
-          </RoundButton>
-          <RoundButton label="Me gusta" tour="like-btn" onClick={() => swipeProgrammatic('like')} className="h-16 w-16 bg-coral text-white ring-4 ring-coral/15 hover:bg-coral-600">
-            <Heart size={30} fill="currentColor" />
-          </RoundButton>
+          {current && (
+            <>
+            <RoundButton label="No me gusta" onClick={() => swipeProgrammatic('dislike')} className="h-16 w-16 bg-white text-cocoa-500 ring-1 ring-cocoa/[.06] hover:text-cocoa">
+              <X size={30} strokeWidth={3} />
+            </RoundButton>
+            <RoundButton label="Súper Kuyay" onClick={() => swipeProgrammatic('superlike')} className="h-12 w-12 bg-white text-honey ring-1 ring-cocoa/[.06]">
+              <Star size={22} fill="currentColor" />
+            </RoundButton>
+            <RoundButton label="Me gusta" tour="like-btn" onClick={() => swipeProgrammatic('like')} className="h-16 w-16 bg-coral text-white ring-4 ring-coral/15 hover:bg-coral-600">
+              <Heart size={30} fill="currentColor" />
+            </RoundButton>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -123,7 +152,7 @@ function swipeProgrammatic(kind: InteractionKind) {
   topCardSwipe?.(kind);
 }
 
-function RoundButton({ label, onClick, className, children, tour }: { label: string; onClick: () => void; className: string; children: React.ReactNode; tour?: string }) {
+function RoundButton({ label, onClick, className, children, tour, disabled }: { label: string; onClick: () => void; className: string; children: React.ReactNode; tour?: string; disabled?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-1">
       <motion.button
@@ -132,12 +161,13 @@ function RoundButton({ label, onClick, className, children, tour }: { label: str
         transition={{ type: 'spring', stiffness: 500, damping: 28 }}
         onClick={onClick}
         aria-label={label}
+        disabled={disabled}
         data-tour={tour}
         className={`flex items-center justify-center rounded-full shadow-raised transition-colors ${className}`}
       >
         {children}
       </motion.button>
-      <span className="text-[11px] font-bold text-cocoa-500">{label}</span>
+      <span className="text-xs font-bold text-cocoa-500">{label}</span>
     </div>
   );
 }
