@@ -87,16 +87,21 @@ export function ChatThreadScreen() {
           </span>
         </Link>
         {user.role === 'adopter' && thread.kind === 'direct' && !closed && (
-          <IconButton label="Finalizar conversación" size="sm" onClick={finish} className="!shadow-none">
-            <XCircle size={20} />
-          </IconButton>
+          <button
+            type="button"
+            aria-label="Finalizar conversación"
+            onClick={finish}
+            className="pressable flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-cocoa/[.06] px-3 text-sm font-bold text-cocoa-700 hover:bg-cocoa/10"
+          >
+            <XCircle size={16} aria-hidden /> Finalizar
+          </button>
         )}
         {user.role === 'adopter' && pet && thread.kind === 'direct' && !closed && (
           <Link
             to={`/coordinar/${pet.id}`}
             data-tour="chat-coordinate"
             aria-label="Coordinar adopción"
-            className="pressable flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-sage-100 px-3.5 text-sm font-bold text-sage-600 hover:bg-sage-100/70"
+            className="pressable flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-sage-100 px-3.5 text-sm font-bold text-sage-600 hover:bg-sage-100/70"
           >
             <CalendarCheck size={16} /> Coordinar
           </Link>
