@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KuyayPet: propuesta de piloto con la ONG</title>
+<meta name="description" content="Propuesta académica para llevar KuyayPet, hoy un prototipo sin servidor, a un piloto real con una ONG de rescate canino: arquitectura, costos con fuentes, datos personales y plan por fases.">
+<meta name="theme-color" content="#FFF8EE">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/baloo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/nunito-latin-700-normal.woff2) format("woff2")}
+
+:root{
+  --cream:#FFF8EE; --cream-50:#FFFCF7; --cream-100:#FFF3E2; --cream-200:#F9E6CC;
+  --cocoa:#4A2E22; --cocoa-900:#2E1A12; --cocoa-600:#70493A; --cocoa-500:#7E5948; --cocoa-200:#D9C7BC;
+  --terra:#B5553A; --terra-600:#9C4630; --terra-100:#F8E1D8; --terra-50:#FCF1EC; --terra-ink:#8A3A24;
+  --sage:#4F8A65; --sage-600:#3F7353; --sage-100:#E1EFE5; --sage-ink:#2B5640;
+  --honey-100:#FBEFD9; --honey-ink:#7A4E0B;
+  --azul:#3A6EA5; --azul-100:#E3EDF7; --azul-ink:#244B75;
+  --line:rgba(74,46,34,.12);
+  --shadow:0 1px 2px rgba(74,46,34,.06),0 12px 32px -12px rgba(74,46,34,.25);
+  --shadow-lg:0 4px 10px rgba(74,46,34,.10),0 30px 60px -20px rgba(74,46,34,.38);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --gut:clamp(20px,5vw,56px);
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--cocoa);font:400 1.0625rem/1.65 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{max-width:100%;display:block}
+h1,h2,h3,h4{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance;color:var(--cocoa-900)}
+p{margin:0;text-wrap:pretty}
+a{color:var(--terra-ink);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--terra-600);text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--cocoa-900);color:#fff;padding:10px 16px;border-radius:12px;z-index:100;transition:top .2s}
+.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:calc(var(--wrap) + 2*var(--gut));margin-inline:auto;padding-inline:var(--gut)}
+
+/* nav */
+.top{position:sticky;top:0;z-index:50;background:rgba(255,248,238,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.2rem/1 "Baloo 2",sans-serif;color:var(--cocoa-900);text-decoration:none;flex:none}
+.brand img{width:28px;height:28px}
+.top nav{margin-left:auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{font-size:.875rem;font-weight:600;color:var(--cocoa-600);text-decoration:none;padding:8px 11px;border-radius:999px;white-space:nowrap}
+.top nav a:hover{background:var(--cream-200);color:var(--cocoa-900)}
+@media(max-width:640px){.top nav{display:none}.top .wrap{justify-content:space-between}.top .badge{display:inline-flex}}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:7px;font:700 .8125rem/1 Nunito,sans-serif;padding:7px 12px 7px 10px;border-radius:999px;white-space:nowrap}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.badge.ex{background:var(--sage-100);color:var(--sage-ink)}
+.badge.pr{background:var(--terra-50);color:var(--terra-ink);box-shadow:inset 0 0 0 1.5px var(--terra)}
+.badge.pr::before{background:transparent;box-shadow:inset 0 0 0 2px currentColor}
+.tag{display:inline-block;font:700 .75rem/1 Nunito,sans-serif;padding:4px 8px;border-radius:6px;vertical-align:1px;margin-left:4px}
+.tag.est{background:var(--honey-100);color:var(--honey-ink)}
+.tag.nv{background:#F3E4E4;color:#8C2F2F}
+.tag.ok{background:var(--sage-100);color:var(--sage-ink)}
+
+/* sections */
+section{padding-block:clamp(64px,9vw,120px)}
+section.tint{background:var(--cream-100)}
+.head{max-width:760px;margin-bottom:clamp(32px,5vw,56px)}
+.head h2{font-size:clamp(2rem,4.4vw,3.1rem);margin-bottom:16px}
+.head p{font-size:1.1875rem;color:var(--cocoa-600)}
+.head .badge{margin-bottom:18px}
+.lead{font-size:1.1875rem;color:var(--cocoa-600)}
+
+/* hero */
+.hero{padding-block:clamp(40px,7vw,96px) clamp(56px,8vw,112px);overflow:hidden}
+.hero .wrap{display:grid;gap:48px;align-items:center}
+@media(min-width:900px){.hero .wrap{grid-template-columns:1.05fr .95fr}}
+.hero h1{font-size:clamp(2.6rem,7vw,5rem);letter-spacing:-.025em;margin:18px 0 22px}
+.legend{display:flex;flex-wrap:wrap;gap:10px}
+.hero .problem{font-size:1.25rem;color:var(--cocoa-600);max-width:34ch}
+.proposal{margin-top:26px;padding:22px 24px;background:#fff;border-radius:22px;box-shadow:var(--shadow);border-left:6px solid var(--terra);max-width:560px}
+.proposal p{font-size:1.125rem;color:var(--cocoa)}
+.proposal .badge{margin-bottom:10px}
+.pains{display:grid;gap:10px;margin:28px 0 0;padding:0;list-style:none;max-width:560px}
+.pains li{display:flex;gap:12px;align-items:baseline;color:var(--cocoa-600);font-size:1rem}
+.pains b{color:var(--cocoa-900);font-weight:700;min-width:7.5em}
+.phones{position:relative;height:min(78vw,560px);margin-inline:auto;width:min(100%,520px)}
+.phones figure{position:absolute;margin:0;width:46%;border-radius:28px;overflow:hidden;box-shadow:var(--shadow-lg);border:6px solid var(--cocoa-900);background:var(--cocoa-900)}
+.phones figure img{width:100%;height:auto}
+.phones .f1{left:2%;top:6%;transform:rotate(-4deg);animation:rise 900ms var(--ease) both}
+.phones .f2{right:2%;top:0;transform:rotate(3deg);animation:rise 900ms 140ms var(--ease) both}
+@keyframes rise{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 22px;border-radius:999px;border:0;font:700 1rem/1.2 Nunito,sans-serif;cursor:pointer;text-decoration:none;transition:transform .2s var(--ease),background-color .2s,box-shadow .2s}
+.btn.primary{background:var(--terra);color:#fff;box-shadow:0 6px 16px -6px rgba(181,85,58,.7)}
+.btn.primary:hover:not(:disabled){background:var(--terra-600);color:#fff;transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--cocoa-900);box-shadow:inset 0 0 0 1.5px var(--cocoa-200)}
+.btn.ghost:hover:not(:disabled){background:var(--cream-200);color:var(--cocoa-900)}
+.btn.danger{background:#fff;color:#8C2F2F;box-shadow:inset 0 0 0 1.5px #D9A5A5}
+.btn.danger:hover:not(:disabled){background:#FBEAEA;color:#6E2020}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* gallery */
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 18px}@media(min-width:760px){.shots{grid-template-columns:repeat(3,1fr);gap:36px 28px}}@media(max-width:420px){.shots{grid-template-columns:1fr;max-width:320px;margin-inline:auto}}
+.shot{margin:0}
+.shot .frame{border-radius:26px;overflow:hidden;border:5px solid var(--cocoa-900);background:var(--cocoa-900);box-shadow:var(--shadow);transition:transform .35s var(--ease)}
+.shot:hover .frame{transform:translateY(-4px)}
+.shot img{width:100%;height:auto}
+.shot figcaption{padding:14px 4px 0;font-size:.9375rem;color:var(--cocoa-600)}
+.shot figcaption strong{display:block;font-family:"Baloo 2",sans-serif;font-size:1.2rem;color:var(--cocoa-900);line-height:1.2;margin-bottom:2px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:44px;padding:24px;background:#fff;border-radius:24px;box-shadow:var(--shadow)}
+.cta-row p{flex:1 1 280px;color:var(--cocoa-600)}
+
+/* tables */
+.tw{overflow-x:auto;border-radius:18px;background:#fff;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:12px 16px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--cocoa-900);background:var(--cream-50);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+caption{text-align:left;padding:14px 16px 4px;font-weight:700;color:var(--cocoa-600);caption-side:top;font-size:.875rem}
+td code,th code{font:600 .875em ui-monospace,Consolas,monospace;background:var(--cream-100);padding:1px 5px;border-radius:5px}
+.cmp td:first-child{font-weight:700;color:var(--cocoa-900);width:26%}
+.gap-top{margin-top:32px}
+
+/* diagram */
+.diagram{background:#fff;border-radius:26px;box-shadow:var(--shadow);padding:clamp(12px,2vw,28px)}
+.diagram .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px}
+.diagram svg{min-width:860px;width:100%;height:auto;font-family:Nunito,sans-serif}
+.dkey{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:18px;align-items:center;font-size:.9375rem;color:var(--cocoa-600)}
+.dkey span.sw{display:inline-block;width:30px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:8px}
+.sw.e{background:var(--sage-100);border:2px solid var(--sage-600)}
+.sw.p{background:var(--terra-50);border:2px dashed var(--terra)}
+.hint{font-size:.875rem;color:var(--cocoa-500);margin-top:10px}
+.svg-ex{fill:var(--sage-100);stroke:var(--sage-600);stroke-width:2}
+.svg-pr{fill:var(--terra-50);stroke:var(--terra);stroke-width:2;stroke-dasharray:7 5}
+.svg-grp{fill:none;stroke:var(--terra);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+.svg-t{fill:var(--cocoa-900);font-size:16px;font-weight:700}
+.svg-s{fill:var(--cocoa-600);font-size:13.5px;font-weight:600}
+.svg-lab{fill:var(--cocoa-600);font-size:13px;font-weight:700}
+.svg-ln{stroke:var(--cocoa);stroke-width:2;fill:none}
+.svg-ln.d{stroke-dasharray:6 5}
+
+/* simulation */
+.sim{display:grid;gap:22px}.sim>*{min-width:0}
+@media(min-width:1000px){.sim{grid-template-columns:1.55fr 1fr;align-items:start}}
+.sim-card{background:#fff;border-radius:26px;box-shadow:var(--shadow);padding:clamp(14px,2.4vw,28px)}
+.sim-card .sv{overflow-x:auto}.sim-card svg{width:100%;min-width:600px;height:auto;font-family:Nunito,sans-serif}
+.ctrl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:18px}
+.mode{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:14px;font-size:.9375rem;color:var(--cocoa-600);border:0;padding:0}
+.mode legend{padding:0;margin-right:6px;font-weight:700;color:var(--cocoa-900);float:left}
+.mode label{display:inline-flex;gap:7px;align-items:center;cursor:pointer;padding:4px 0}
+.mode input{accent-color:var(--terra);width:18px;height:18px}
+.state{margin-top:18px;padding:16px 18px;border-radius:16px;background:var(--cream-100);min-height:5.6em;font-size:1.0625rem;color:var(--cocoa-900);border-left:5px solid var(--terra)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:0;list-style:none}
+.steps li{font-size:.8125rem;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--cream-100);color:var(--cocoa-600)}
+.steps li.on{background:var(--terra);color:#fff}
+.steps li.done{background:var(--sage-100);color:var(--sage-ink)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-size:.9375rem;color:var(--cocoa-600)}
+.checks li::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--cocoa-200);margin-top:2px}
+.checks li.run::before{box-shadow:inset 0 0 0 2px var(--terra);animation:pulse 1s infinite}
+.checks li.ok{color:var(--cocoa-900)}
+.checks li.ok::before{background:var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:none}
+@keyframes pulse{50%{opacity:.35}}
+.side h3{font-size:1.35rem;margin-bottom:12px}
+.verdict{margin-top:22px;background:var(--cocoa-900);color:#F6E9DD;border-radius:26px;padding:clamp(22px,3vw,36px)}
+.verdict h3{color:#fff;font-size:1.6rem;margin-bottom:12px}
+.verdict p{color:#F0DECF}
+.verdict ul{margin:14px 0 0;padding-left:1.2em;color:#F0DECF}
+.verdict li{margin:6px 0}
+.verdict .cols{display:grid;gap:20px 36px}
+@media(min-width:800px){.verdict .cols{grid-template-columns:1fr 1fr}}
+.verdict h4{color:#fff;font-size:1.15rem;margin-bottom:4px}
+.verdict .ink{color:#FFD9C9}
+
+/* data model */
+.note-ficticio{display:inline-flex;gap:8px;align-items:center;background:var(--honey-100);color:var(--honey-ink);font-weight:700;font-size:.9375rem;padding:9px 14px;border-radius:12px;margin-bottom:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{font:700 .9375rem/1 Nunito,sans-serif;border:0;background:#fff;color:var(--cocoa-600);padding:11px 16px;border-radius:999px;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--cocoa-200);transition:background-color .2s,color .2s}
+.tabs button:hover{background:var(--cream-200)}
+.tabs button[aria-selected=true]{background:var(--cocoa-900);color:#fff;box-shadow:none}
+.panel .meta{font-size:.9375rem;color:var(--cocoa-600);margin:0 0 12px;max-width:70ch}
+.js .panel[hidden]{display:none}
+html:not(.js) .panel{margin-bottom:28px}
+.panel h3{font-size:1.25rem;margin-bottom:6px}
+
+/* options */
+.opts{display:grid;gap:22px}
+@media(min-width:960px){.opts{grid-template-columns:repeat(3,1fr)}}
+.opt{background:#fff;border-radius:26px;box-shadow:var(--shadow);padding:28px 26px;display:flex;flex-direction:column;gap:16px;position:relative}
+.opt.rec{box-shadow:0 0 0 2.5px var(--sage),var(--shadow-lg)}
+.opt .rk{position:absolute;top:-14px;left:24px}
+.opt h3{font-size:1.5rem}
+.opt .sub{color:var(--cocoa-600);font-size:.9375rem;margin-top:-8px}
+.cost{font:700 2.1rem/1.05 "Baloo 2",sans-serif;color:var(--cocoa-900)}
+.cost small{font:600 .9375rem Nunito,sans-serif;color:var(--cocoa-600)}
+.cost a,.price{color:var(--terra-ink);font-weight:inherit}
+.opt dl{margin:0;display:grid;gap:12px}
+.opt dt{font-weight:700;color:var(--cocoa-900);font-size:.9375rem}
+.opt dd{margin:2px 0 0;color:var(--cocoa-600);font-size:.9375rem;line-height:1.55}
+a.price{font-weight:700;white-space:nowrap}
+details.more{margin-top:18px;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:0}
+details.more>summary{cursor:pointer;padding:18px 22px;font-weight:700;color:var(--cocoa-900);list-style:none;display:flex;justify-content:space-between;gap:12px;border-radius:20px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";font:700 1.4rem/1 "Baloo 2",sans-serif;color:var(--terra)}
+details.more[open]>summary::after{content:"\2212"}
+details.more>.tw{box-shadow:none;border-radius:0 0 20px 20px;border-top:1px solid var(--line)}
+.reco{margin-top:32px;background:var(--sage-100);border-radius:26px;padding:clamp(22px,3vw,36px)}
+.reco h3{font-size:1.6rem;margin-bottom:14px;color:var(--sage-ink)}
+.reco ol{margin:0;padding-left:1.3em;display:grid;gap:10px;color:var(--cocoa)}
+.reco li::marker{font-weight:700;color:var(--sage-600)}
+
+/* legal */
+.legal-note{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:22px 26px;border-left:6px solid var(--honey-ink);margin-bottom:28px}
+.legal-note strong{color:var(--honey-ink)}
+.legal-grid{display:grid;gap:14px;grid-template-columns:1fr}@media(min-width:760px){.legal-grid{grid-template-columns:repeat(2,1fr)}}
+.lg{background:#fff;border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
+.lg h3{font-size:1.15rem;margin-bottom:6px}
+.lg p{font-size:.9375rem;color:var(--cocoa-600)}
+.srcs{margin:22px 0 0;padding-left:1.1em;font-size:.9375rem;color:var(--cocoa-600)}
+.srcs li{margin:6px 0}
+
+/* plan */
+.plan{display:grid;gap:0;background:#fff;border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.ph{display:grid;gap:6px 24px;padding:18px 24px;border-bottom:1px solid var(--line);grid-template-columns:1fr}
+@media(min-width:800px){.ph{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center}}
+.ph h3{font-size:1.15rem}
+.ph p{font-size:.9375rem;color:var(--cocoa-600)}
+.bar{height:12px;border-radius:99px;background:var(--cream-100);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--terra-100);width:calc(var(--hi)/56*100%)}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--terra);width:calc(var(--lo)/56*100%)}
+.hrs{font-weight:700;font-size:.9375rem;color:var(--cocoa-900);display:flex;justify-content:space-between;margin-bottom:6px}
+.total{padding:20px 24px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;background:var(--cream-100)}
+.total strong{font:700 1.6rem "Baloo 2",sans-serif;color:var(--cocoa-900)}
+
+/* checklist */
+.need{display:grid;gap:18px;grid-template-columns:1fr}@media(min-width:760px){.need{grid-template-columns:repeat(2,1fr)}}
+.need fieldset{border:0;margin:0;padding:22px 24px;background:#fff;border-radius:22px;box-shadow:var(--shadow)}
+.need legend{font:700 1.25rem "Baloo 2",sans-serif;color:var(--cocoa-900);padding:0;float:left;width:100%;margin-bottom:10px}
+.need label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer;clear:both;font-size:.9375rem;color:var(--cocoa);line-height:1.5}
+.need input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--sage-600)}
+.need label:has(input:checked) span{color:var(--cocoa-500);text-decoration:line-through;text-decoration-color:var(--cocoa-200)}
+
+footer{background:var(--cocoa-900);color:#EBD9CB;padding-block:48px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
+footer p{font-size:.9375rem}
+footer a{color:#FFD9C9}
+footer strong{color:#fff}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio"><img src="assets/favicon.svg" alt="" width="28" height="28"> KuyayPet</a>
+    <nav aria-label="Secciones">
+      <a href="#existe">Lo que existe</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#simulacion">Despliegue</a>
+      <a href="#datos">Datos</a>
+      <a href="#opciones">Opciones</a>
+      <a href="#legal">Ley 29733</a>
+      <a href="#plan">Plan</a>
+      <a href="#ong">La ONG</a>
+    </nav>
+    <span class="badge pr">Propuesta</span>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- 1. HERO -->
+<section class="hero" id="inicio" aria-labelledby="h-hero">
+  <div class="wrap">
+    <div>
+      <div class="legend" role="group" aria-label="Cómo leer las etiquetas de esta página">
+        <span class="badge ex">Existe hoy (prototipo)</span>
+        <span class="badge pr">Propuesta</span>
+      </div>
+      <h1 id="h-hero">Cada adopción, en un solo lugar.</h1>
+      <p class="problem">Hoy las adopciones se gestionan entre redes sociales y chats dispersos. Es difícil saber quién es compatible con qué mascota, y casi imposible dar seguimiento.</p>
+      <div class="proposal">
+        <span class="badge pr">Propuesta</span>
+        <p>Llevar KuyayPet, que hoy es un prototipo que vive en el navegador, a un piloto con cuentas, datos y chat reales para que la ONG lo pruebe con adoptantes de verdad.</p>
+      </div>
+      <ul class="pains">
+        <li><b>Compatibilidad</b> Un motor explicable pone a cada adoptante frente a las mascotas que mejor le encajan.</li>
+        <li><b>Un solo hilo</b> Interés, chat y visita quedan en la misma conversación, no en tres aplicaciones.</li>
+        <li><b>Seguimiento</b> Cada solicitud tiene un estado: pendiente, aceptada, visita coordinada.</li>
+      </ul>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <figure class="f1"><img src="assets/img/descubrir.webp" width="780" height="1688" alt=""></figure>
+      <figure class="f2"><img src="assets/img/responsable.webp" width="780" height="1688" alt=""></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 2. LO QUE YA EXISTE -->
+<section class="tint" id="existe" aria-labelledby="h-existe">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge ex">Existe hoy (prototipo)</span>
+      <h2 id="h-existe">Lo que ya funciona</h2>
+      <p>Estas son capturas reales de la versión publicada del prototipo. Todo lo que ves está hecho; lo que falta está debajo, en la tabla.</p>
+    </div>
+    <div class="shots">
+      <figure class="shot"><div class="frame"><img src="assets/img/descubrir.webp" width="780" height="1688" alt="Pantalla Descubrir: tarjeta de una gata con porcentaje de compatibilidad y botones para descartar, guardar o dar me gusta."></div>
+        <figcaption><strong>Descubrir</strong>Cartas ordenadas por compatibilidad, con botones además del gesto de deslizar.</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="assets/img/perfil.webp" width="780" height="1688" alt="Perfil de una mascota con fotos, datos básicos y el desglose de por qué hacen match."></div>
+        <figcaption><strong>Perfil de la mascota</strong>Datos, personalidad y el desglose de la compatibilidad.</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="assets/img/chat.webp" width="780" height="1688" alt="Conversación entre adoptante y responsable con botones para coordinar o finalizar."></div>
+        <figcaption><strong>Chat</strong>Conversación con el responsable y acceso directo a coordinar la visita.</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="assets/img/matches.webp" width="780" height="1688" alt="Pantalla Mis Matches con interés mutuo, preferencias y mascotas más compatibles."></div>
+        <figcaption><strong>Mis matches</strong>Interés mutuo y las mascotas más compatibles.</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="assets/img/responsable.webp" width="780" height="1688" alt="Panel del responsable con cifras, interesados en sus mascotas y solicitudes de adopción."></div>
+        <figcaption><strong>Panel del responsable</strong>Interesados, solicitudes de adopción y mascotas publicadas.</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="assets/img/admin.webp" width="780" height="1688" alt="Panel de administración con métricas, publicaciones pendientes para aprobar o rechazar y reportes."></div>
+        <figcaption><strong>Administración</strong>Métricas, aprobación de publicaciones y reportes.</figcaption></figure>
+    </div>
+
+    <div class="cta-row">
+      <p><strong>Pruébalo tú mismo.</strong> El prototipo está publicado; en la pantalla inicial hay cuentas demo para entrar como adoptante, responsable o administrador.</p>
+      <a class="btn primary" href="https://firebrick-cod-910257.hostingersite.com/" target="_blank" rel="noopener">Abrir el prototipo en vivo</a>
+    </div>
+
+    <h3 style="font-size:1.7rem;margin:56px 0 18px">Qué falta para un piloto real</h3>
+    <div class="tw">
+      <table class="cmp">
+        <thead><tr><th scope="col">Capacidad</th><th scope="col"><span class="badge ex">Existe hoy (prototipo)</span></th><th scope="col"><span class="badge pr">Propuesta</span></th></tr></thead>
+        <tbody>
+          <tr><td>Cuentas</td><td>Cuentas demo; contraseña en texto plano en <code>localStorage</code>; «Continuar con Google» simulado.</td><td>Autenticación real: contraseñas con hash, verificación de correo, recuperación de clave y sesiones con tokens.</td></tr>
+          <tr><td>Base de datos</td><td>Listas en un store del navegador, con una semilla sintética.</td><td>PostgreSQL relacional con seguridad por filas.</td></tr>
+          <tr><td>Fotos</td><td>WebP estáticos dentro del build.</td><td>Almacenamiento de objetos con subida controlada, tamaño máximo y revisión.</td></tr>
+          <tr><td>Chat</td><td>Respuestas simuladas de responsables sintéticos.</td><td>Mensajería en tiempo real entre usuarios reales.</td></tr>
+          <tr><td>Notificaciones</td><td>Avisos dentro de la app; correo y push simulados.</td><td>Correo transaccional y notificaciones push (Web Push en la PWA).</td></tr>
+          <tr><td>Moderación</td><td>Interfaz de reportes y de aprobación de mascotas.</td><td>La misma interfaz con datos reales, roles verificados en servidor y registro de auditoría.</td></tr>
+          <tr><td>Respaldos</td><td>No aplica: los datos viven en cada navegador.</td><td>Respaldos automáticos y una prueba periódica de restauración.</td></tr>
+          <tr><td>Datos entre dispositivos</td><td>No: lo que se publica solo lo ve el mismo navegador.</td><td>Datos compartidos entre todos los usuarios.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Las pantallas solo hablan con una capa de servicios. Por eso la migración consiste, sobre todo, en reescribir esos servicios como clientes del nuevo backend; las pantallas deberían cambiar poco.</p>
+  </div>
+</section>
+
+<!-- 3. ARQUITECTURA -->
+<section id="arquitectura" aria-labelledby="h-arq">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge pr">Propuesta</span>
+      <h2 id="h-arq">Arquitectura propuesta</h2>
+      <p>Lo que ya existe se queda donde está. Se agrega un backend gestionado que aporta cuentas, base de datos, fotos, chat en tiempo real, avisos y respaldos. Este es el diagrama de la Opción 0, la de partida.</p>
+    </div>
+    <div class="diagram">
+      <div class="scroll" tabindex="0" role="region" aria-label="Diagrama de arquitectura propuesta; desplázate horizontalmente en pantallas pequeñas">
+      <svg viewBox="0 0 1100 600" role="img" aria-labelledby="arq-t arq-d">
+        <title id="arq-t">Arquitectura propuesta de KuyayPet</title>
+        <desc id="arq-d">El navegador con la PWA descarga el frontend estático desde Hostinger y habla con un backend gestionado que contiene autenticación, API, almacenamiento de fotos, realtime para el chat, moderación, funciones de borde y PostgreSQL. Las funciones de borde envían correo y Web Push. La base se respalda cada noche en una copia externa cifrada.</desc>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A2E22"/></marker>
+        </defs>
+
+        <!-- Hostinger -->
+        <rect class="svg-ex" x="30" y="40" width="230" height="90" rx="16"/>
+        <text class="svg-t" x="145" y="76" text-anchor="middle">Hostinger compartido</text>
+        <text class="svg-s" x="145" y="98" text-anchor="middle">sirve el dist/ estático</text>
+        <text class="svg-s" x="145" y="116" text-anchor="middle">Existe hoy</text>
+        <path class="svg-ln" d="M145 130V188" marker-end="url(#ah)"/>
+        <text class="svg-lab" x="156" y="165">HTML, JS, CSS</text>
+
+        <!-- Navegador -->
+        <rect class="svg-ex" x="30" y="190" width="230" height="280" rx="20"/>
+        <text class="svg-t" x="145" y="216" text-anchor="middle">Navegador / PWA</text>
+        <rect x="50" y="232" width="190" height="50" rx="12" fill="#fff" stroke="#3F7353" stroke-width="1.5"/>
+        <text class="svg-t" x="145" y="263" text-anchor="middle" style="font-size:15px">Pantallas React</text>
+        <rect x="50" y="300" width="190" height="76" rx="12" fill="#fff" stroke="#3F7353" stroke-width="1.5"/>
+        <text class="svg-t" x="145" y="332" text-anchor="middle" style="font-size:15px">Servicios src/services</text>
+        <text class="svg-s" x="145" y="354" text-anchor="middle">se reescriben (Propuesta)</text>
+        <rect x="50" y="394" width="190" height="50" rx="12" fill="#fff" stroke="#3F7353" stroke-width="1.5"/>
+        <text class="svg-t" x="145" y="425" text-anchor="middle" style="font-size:15px">Service worker</text>
+
+        <!-- Admin -->
+        <rect class="svg-ex" x="30" y="520" width="230" height="46" rx="23"/>
+        <text class="svg-t" x="145" y="549" text-anchor="middle" style="font-size:15px">Administrador de la ONG</text>
+        <path class="svg-ln" d="M145 520V472" marker-end="url(#ah)"/>
+
+        <!-- Bus cliente -> backend -->
+        <path class="svg-ln" d="M240 338H330V115"/>
+        <path class="svg-ln" d="M330 115H418" marker-end="url(#ah)"/>
+        <path class="svg-ln" d="M330 185H418" marker-end="url(#ah)"/>
+        <path class="svg-ln" d="M330 255H418" marker-end="url(#ah)"/>
+        <path class="svg-ln" d="M330 325H418" marker-end="url(#ah)"/>
+        <text class="svg-lab" x="333" y="107" style="font-size:12px">HTTPS + JWT</text>
+        <text class="svg-lab" x="333" y="177" style="font-size:12px">HTTPS + JWT</text>
+        <text class="svg-lab" x="333" y="247" style="font-size:12px">fotos</text>
+        <text class="svg-lab" x="333" y="317" style="font-size:12px">WebSocket</text>
+
+        <!-- Backend -->
+        <rect class="svg-grp" x="400" y="40" width="470" height="430" rx="26"/>
+        <rect x="414" y="52" width="200" height="26" rx="13" fill="#FCF1EC"/>
+        <text class="svg-t" x="514" y="70" text-anchor="middle" style="font-size:14px">Backend gestionado</text>
+
+        <rect class="svg-pr" x="420" y="90" width="190" height="50" rx="12"/>
+        <text class="svg-t" x="515" y="120" text-anchor="middle" style="font-size:15px">Autenticación</text>
+        <rect class="svg-pr" x="420" y="160" width="190" height="50" rx="12"/>
+        <text class="svg-t" x="515" y="183" text-anchor="middle" style="font-size:15px">API REST</text>
+        <text class="svg-s" x="515" y="200" text-anchor="middle">con seguridad por filas</text>
+        <rect class="svg-pr" x="420" y="230" width="190" height="50" rx="12"/>
+        <text class="svg-t" x="515" y="260" text-anchor="middle" style="font-size:15px">Almacén de fotos</text>
+        <rect class="svg-pr" x="420" y="300" width="190" height="50" rx="12"/>
+        <text class="svg-t" x="515" y="330" text-anchor="middle" style="font-size:15px">Realtime (chat)</text>
+        <rect class="svg-pr" x="420" y="370" width="190" height="50" rx="12"/>
+        <text class="svg-t" x="515" y="391" text-anchor="middle" style="font-size:15px">Moderación</text>
+        <text class="svg-s" x="515" y="408" text-anchor="middle">y registro de auditoría</text>
+
+        <!-- bus hacia DB -->
+        <path class="svg-ln" d="M610 115H630V395M610 185H630M610 255H630M610 325H630M610 395H630"/>
+        <path class="svg-ln" d="M630 275H648" marker-end="url(#ah)"/>
+
+        <rect class="svg-pr" x="650" y="180" width="200" height="190" rx="16"/>
+        <text class="svg-t" x="750" y="262" text-anchor="middle" style="font-size:18px">PostgreSQL</text>
+        <text class="svg-s" x="750" y="284" text-anchor="middle">usuarios, mascotas,</text>
+        <text class="svg-s" x="750" y="302" text-anchor="middle">intereses, mensajes…</text>
+
+        <rect class="svg-pr" x="650" y="80" width="200" height="70" rx="14"/>
+        <text class="svg-t" x="750" y="106" text-anchor="middle" style="font-size:15px">Funciones de borde</text>
+        <text class="svg-s" x="750" y="126" text-anchor="middle">correo y notificaciones</text>
+        <path class="svg-ln" d="M750 150V178" marker-end="url(#ah)"/>
+
+        <!-- servicios externos -->
+        <rect class="svg-pr" x="905" y="70" width="170" height="44" rx="12"/>
+        <text class="svg-t" x="990" y="98" text-anchor="middle" style="font-size:15px">Correo transaccional</text>
+        <rect class="svg-pr" x="905" y="130" width="170" height="44" rx="12"/>
+        <text class="svg-t" x="990" y="158" text-anchor="middle" style="font-size:15px">Web Push</text>
+        <path class="svg-ln" d="M850 92H903" marker-end="url(#ah)"/>
+        <path class="svg-ln" d="M850 140H903" marker-end="url(#ah)"/>
+
+        <!-- respaldo -->
+        <path class="svg-ln d" d="M750 370V518" marker-end="url(#ah)"/>
+        <text class="svg-lab" x="760" y="500">pg_dump nocturno</text>
+        <rect class="svg-pr" x="640" y="520" width="220" height="56" rx="14"/>
+        <text class="svg-t" x="750" y="545" text-anchor="middle" style="font-size:15px">Copia externa cifrada</text>
+        <text class="svg-s" x="750" y="564" text-anchor="middle">Backblaze B2</text>
+      </svg>
+      </div>
+      <div class="dkey" role="group" aria-label="Leyenda del diagrama">
+        <span><span class="sw e"></span>Existe hoy (prototipo)</span>
+        <span><span class="sw p"></span>Propuesta</span>
+        <span>Las líneas punteadas son copias de respaldo.</span>
+      </div>
+      <p class="hint">En pantallas pequeñas, desliza el diagrama hacia los lados. Las Opciones 1 y 2 reemplazan el bloque «Backend gestionado» por una API propia, en un VPS o en la nube.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SIMULACION BLUE/GREEN -->
+<section class="tint" id="simulacion" aria-labelledby="h-sim">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge pr">Propuesta</span>
+      <h2 id="h-sim">Cómo sería publicar una versión nueva sin cortar el servicio</h2>
+      <p>Blue/green significa tener dos copias de la aplicación y un interruptor que decide cuál atiende a la gente. Probémoslo con una simulación: no es un sistema real, solo muestra la idea.</p>
+    </div>
+    <p class="lead" style="max-width:760px;margin:-24px 0 36px">Imagina una cocina gemela: mientras la azul atiende, la verde prueba el menú nuevo sin que nadie lo note. Si el menú funciona, se abre la puerta de la verde. Si falla, se vuelve a la azul en segundos, porque sigue encendida.</p>
+
+    <div class="sim">
+      <div class="sim-card">
+        <div class="sv" tabindex="0" role="region" aria-label="Esquema de la simulación">
+        <svg viewBox="0 0 900 400" role="img" aria-label="Esquema de la simulación: los usuarios llegan a un router que reparte el tráfico entre el entorno Azul y el entorno Verde." id="sim-svg">
+          <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#70493A"/></marker></defs>
+          <!-- users -->
+          <rect x="14" y="150" width="120" height="100" rx="18" fill="#FFF3E2" stroke="#D9C7BC" stroke-width="2"/>
+          <text x="74" y="195" text-anchor="middle" font-size="20" font-weight="700" fill="#2E1A12">Usuarios</text>
+          <text x="74" y="216" text-anchor="middle" font-size="15" font-weight="600" fill="#70493A">adoptantes y ONG</text>
+          <!-- paths -->
+          <path id="p0" d="M134 200H330" fill="none" stroke="#D9C7BC" stroke-width="5" stroke-linecap="round"/>
+          <path id="pb" d="M480 200C560 200 560 105 640 105" fill="none" stroke="#3A6EA5" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+          <path id="pg" d="M480 200C560 200 560 295 640 295" fill="none" stroke="#4F8A65" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+          <!-- router -->
+          <rect x="330" y="140" width="150" height="120" rx="20" fill="#fff" stroke="#4A2E22" stroke-width="2.5"/>
+          <text x="405" y="175" text-anchor="middle" font-size="20" font-weight="700" fill="#2E1A12">Router</text>
+          <text x="405" y="195" text-anchor="middle" font-size="15" font-weight="600" fill="#70493A">balanceador</text>
+          <text x="405" y="226" text-anchor="middle" font-size="17" font-weight="700" fill="#244B75" id="s-router-a">Azul 100 %</text>
+          <text x="405" y="248" text-anchor="middle" font-size="17" font-weight="700" fill="#2B5640" id="s-router-b">Verde 0 %</text>
+          <!-- azul -->
+          <rect id="e-azul" x="640" y="30" width="250" height="150" rx="22" fill="#E3EDF7" stroke="#3A6EA5" stroke-width="3"/>
+          <text x="664" y="66" font-size="30" font-weight="700" fill="#244B75" style="font-family:'Baloo 2',sans-serif">Azul</text>
+          <text x="664" y="90" font-size="18" font-weight="600" fill="#244B75">Versión actual</text>
+          <text x="664" y="140" font-size="18" font-weight="700" fill="#244B75" id="s-azul">En vivo</text>
+          <text x="872" y="162" text-anchor="end" font-size="46" font-weight="700" fill="#244B75" style="font-family:'Baloo 2',sans-serif" id="w-azul">100 %</text>
+          <!-- verde -->
+          <rect id="e-verde" x="640" y="220" width="250" height="150" rx="22" fill="#fff" stroke="#4F8A65" stroke-width="3" stroke-dasharray="8 6"/>
+          <text x="664" y="256" font-size="30" font-weight="700" fill="#2B5640" style="font-family:'Baloo 2',sans-serif">Verde</text>
+          <text x="664" y="280" font-size="18" font-weight="600" fill="#2B5640" id="v-ver">Sin versión</text>
+          <text x="664" y="330" font-size="18" font-weight="700" fill="#2B5640" id="s-verde">Vacío</text>
+          <text x="872" y="352" text-anchor="end" font-size="46" font-weight="700" fill="#2B5640" style="font-family:'Baloo 2',sans-serif" id="w-verde">0 %</text>
+          <g id="dots"></g>
+        </svg>
+        </div>
+
+        <fieldset class="mode">
+          <legend>Cambio de tráfico:</legend>
+          <label><input type="radio" name="modo" value="gradual" checked> Gradual (10 %, 25 %, 50 %, 100 %)</label>
+          <label><input type="radio" name="modo" value="instant"> Instantáneo</label>
+        </fieldset>
+        <div class="ctrl">
+          <button class="btn primary" id="b-deploy" type="button">1. Desplegar versión nueva en Verde</button>
+          <button class="btn ghost" id="b-test" type="button" disabled>2. Probar Verde</button>
+          <button class="btn ghost" id="b-switch" type="button" disabled>3. Cambiar tráfico a Verde</button>
+          <button class="btn danger" id="b-back" type="button" disabled>Volver atrás</button>
+        </div>
+        <div class="state">
+          <ol class="steps" aria-hidden="true" id="steps">
+            <li data-s="deploy">Desplegar</li><li data-s="test">Probar</li><li data-s="switch">Cambiar</li><li data-s="back">Volver atrás</li>
+          </ol>
+          <p id="sim-estado" role="status" aria-live="polite">Todo el tráfico va a Azul, la versión actual. Verde está vacío. Empieza desplegando la versión nueva en Verde: nadie la ve todavía.</p>
+        </div>
+        <p style="margin-top:14px"><button class="btn ghost" id="b-reset" type="button" style="min-height:38px;padding:7px 16px;font-size:.875rem">Reiniciar simulación</button></p>
+      </div>
+
+      <aside class="sim-card side" aria-label="Pruebas de salud de Verde">
+        <h3>Pruebas de salud de Verde <span class="tag est">simulado</span></h3>
+        <ul class="checks" id="checks">
+          <li data-c="0">La aplicación responde</li>
+          <li data-c="1">Conecta con la base de datos</li>
+          <li data-c="2">Las migraciones son compatibles con la versión actual</li>
+          <li data-c="3">Las fotos y el chat funcionan</li>
+        </ul>
+        <p class="hint" style="margin-top:16px">Antes de mover a la gente se comprueba que Verde esté sana. En un despliegue real estas pruebas las hace un script contra un endpoint de salud.</p>
+        <h3 style="margin-top:26px">Si algo sale mal</h3>
+        <p style="font-size:.9375rem;color:var(--cocoa-600)">«Volver atrás» devuelve todo el tráfico a Azul al instante, también a mitad de un cambio gradual. Azul nunca se apagó.</p>
+      </aside>
+    </div>
+
+    <div class="verdict" role="region" aria-labelledby="h-verd">
+      <span class="badge" style="background:#FFD9C9;color:#5A2412">Veredicto honesto</span>
+      <h3 id="h-verd" style="margin-top:14px">Para este piloto, blue/green es sobredimensionado.</h3>
+      <p>Con unos cientos de usuarios, una ONG como cliente y un equipo pequeño, una ventana de mantenimiento de unos minutos, fuera de horas pico, es aceptable. La ventaja de blue/green es cero tiempo de caída y reversión inmediata; el costo es pagar el doble de infraestructura durante el cambio y diseñar las migraciones para que ambas versiones convivan.</p>
+      <div class="cols" style="margin-top:20px">
+        <div>
+          <h4>Qué hacer en su lugar</h4>
+          <ul>
+            <li>Conservar la versión anterior para revertir en minutos: etiquetas Docker en un VPS, o el <code>dist/</code> previo comprimido en Hostinger.</li>
+            <li>Escribir las migraciones de base de datos compatibles hacia atrás, para poder revertir el código sin revertir los datos.</li>
+            <li>Publicar en una ventana corta de mantenimiento.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Lo que se gana</h4>
+          <p>Eso da la mayor parte del beneficio sin pagar una segunda copia del entorno. La Opción 2 (nube gestionada) ya trae blue/green incorporado, pero no se justifica para empezar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. MODELO DE DATOS -->
+<section id="datos" aria-labelledby="h-datos">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge pr">Propuesta</span>
+      <h2 id="h-datos">Qué datos guardaría el piloto</h2>
+      <p>El modelo relacional sale de los tipos del prototipo. Se simplifica en tres puntos: el usuario se divide en perfil y cuestionario, «me gusta» e interés se fusionan, y el dueño de cada mascota se obtiene de la propia mascota. Son 14 tablas; estas son las entidades principales.</p>
+    </div>
+    <p class="note-ficticio">Datos de ejemplo ficticios: ninguna persona ni registro es real.</p>
+
+    <div class="tabs" role="tablist" aria-label="Entidades principales" id="tabs">
+      <button role="tab" type="button" aria-selected="true" aria-controls="t-usuarios" id="tb-usuarios">Usuarios</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="t-mascotas" id="tb-mascotas" tabindex="-1">Mascotas</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="t-fotos" id="tb-fotos" tabindex="-1">Fotos</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="t-intereses" id="tb-intereses" tabindex="-1">Intereses y matches</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="t-conv" id="tb-conv" tabindex="-1">Conversaciones</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="t-mensajes" id="tb-mensajes" tabindex="-1">Mensajes</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="t-visitas" id="tb-visitas" tabindex="-1">Adopciones y visitas</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="t-reportes" id="tb-reportes" tabindex="-1">Reportes</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="t-usuarios" aria-labelledby="tb-usuarios">
+      <h3 class="sr">Usuarios</h3>
+      <p class="meta">Tabla <code>profiles</code>. Datos públicos y de contacto; la contraseña no está aquí, la guarda el servicio de autenticación. La fecha de consentimiento queda registrada.</p>
+      <div class="tw"><table><caption>Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>rol</th><th>nombre</th><th>distrito</th><th>tipo</th><th>activo</th><th>consentimiento</th></tr></thead><tbody>
+        <tr><td>u-01</td><td>adoptante</td><td>Adoptante de ejemplo 1</td><td>Miraflores</td><td>persona</td><td>sí</td><td>2026-03-02</td></tr>
+        <tr><td>u-02</td><td>adoptante</td><td>Adoptante de ejemplo 2</td><td>Surco</td><td>persona</td><td>sí</td><td>2026-03-05</td></tr>
+        <tr><td>u-03</td><td>responsable</td><td>Responsable de ejemplo</td><td>San Miguel</td><td>persona</td><td>sí</td><td>2026-02-20</td></tr>
+        <tr><td>u-04</td><td>admin</td><td>Administración de ejemplo</td><td>Lima</td><td>organización</td><td>sí</td><td>2026-02-18</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel" role="tabpanel" id="t-mascotas" aria-labelledby="tb-mascotas">
+      <h3 class="sr">Mascotas</h3>
+      <p class="meta">Tabla <code>pets</code>. Cada mascota tiene un dueño (<code>owner_id</code>) y pasa por aprobación del administrador antes de publicarse.</p>
+      <div class="tw"><table><caption>Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>owner_id</th><th>nombre</th><th>especie</th><th>estado</th><th>aprobación</th><th>personalidad</th></tr></thead><tbody>
+        <tr><td>p-01</td><td>u-03</td><td>Canela</td><td>perro</td><td>disponible</td><td>aprobada</td><td>cariñosa, sociable</td></tr>
+        <tr><td>p-02</td><td>u-03</td><td>Mishi</td><td>gato</td><td>disponible</td><td>aprobada</td><td>tranquila</td></tr>
+        <tr><td>p-03</td><td>u-03</td><td>Bruno</td><td>perro</td><td>en proceso</td><td>aprobada</td><td>juguetón, curioso</td></tr>
+        <tr><td>p-04</td><td>u-03</td><td>Pelusa</td><td>gato</td><td>disponible</td><td>pendiente</td><td>independiente</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel" role="tabpanel" id="t-fotos" aria-labelledby="tb-fotos">
+      <h3 class="sr">Fotos</h3>
+      <p class="meta">Tabla <code>pet_photos</code>. El archivo vive en el almacén de objetos; la base solo guarda su ruta y el orden. Fotos de mascotas sí; no se publican fotos de adoptantes ni de menores.</p>
+      <div class="tw"><table><caption>Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>pet_id</th><th>storage_path</th><th>position</th></tr></thead><tbody>
+        <tr><td>f-01</td><td>p-01</td><td>mascotas/p-01/1.webp</td><td>1</td></tr>
+        <tr><td>f-02</td><td>p-01</td><td>mascotas/p-01/2.webp</td><td>2</td></tr>
+        <tr><td>f-03</td><td>p-02</td><td>mascotas/p-02/1.webp</td><td>1</td></tr>
+        <tr><td>f-04</td><td>p-03</td><td>mascotas/p-03/1.webp</td><td>1</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel" role="tabpanel" id="t-intereses" aria-labelledby="tb-intereses">
+      <h3 class="sr">Intereses y matches</h3>
+      <p class="meta">Tablas <code>interests</code> y <code>matches</code>. Un interés es la acción de un adoptante sobre una mascota; si el responsable lo acepta, se genera el match. El puntaje lo calcula el motor de compatibilidad.</p>
+      <div class="tw"><table><caption>Intereses. Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>adopter_id</th><th>pet_id</th><th>tipo</th><th>estado</th><th>puntaje</th></tr></thead><tbody>
+        <tr><td>i-01</td><td>u-01</td><td>p-01</td><td>like</td><td>aceptado</td><td>90</td></tr>
+        <tr><td>i-02</td><td>u-02</td><td>p-01</td><td>superlike</td><td>pendiente</td><td>84</td></tr>
+        <tr><td>i-03</td><td>u-01</td><td>p-02</td><td>dislike</td><td>—</td><td>41</td></tr>
+        <tr><td>i-04</td><td>u-02</td><td>p-03</td><td>like</td><td>aceptado</td><td>77</td></tr>
+      </tbody></table></div>
+      <div class="tw gap-top"><table><caption>Matches. Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>interest_id</th><th>visto</th></tr></thead><tbody>
+        <tr><td>m-01</td><td>i-01</td><td>sí</td></tr>
+        <tr><td>m-02</td><td>i-04</td><td>no</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel" role="tabpanel" id="t-conv" aria-labelledby="tb-conv">
+      <h3 class="sr">Conversaciones</h3>
+      <p class="meta">Tablas <code>threads</code> y <code>thread_members</code>. Una conversación gira alrededor de una mascota; solo sus miembros pueden leerla.</p>
+      <div class="tw"><table><caption>Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>pet_id</th><th>tipo</th><th>miembros</th><th>cerrada</th></tr></thead><tbody>
+        <tr><td>c-01</td><td>p-01</td><td>match</td><td>u-01, u-03</td><td>no</td></tr>
+        <tr><td>c-02</td><td>p-03</td><td>match</td><td>u-02, u-03</td><td>no</td></tr>
+        <tr><td>c-03</td><td>p-02</td><td>consulta</td><td>u-01, u-03</td><td>sí</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel" role="tabpanel" id="t-mensajes" aria-labelledby="tb-mensajes">
+      <h3 class="sr">Mensajes</h3>
+      <p class="meta">Tabla <code>messages</code>. Los mensajes del sistema (por ejemplo, «visita coordinada») se marcan aparte.</p>
+      <div class="tw"><table><caption>Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>thread_id</th><th>sender_id</th><th>cuerpo</th><th>sistema</th></tr></thead><tbody>
+        <tr><td>g-01</td><td>c-01</td><td>u-01</td><td>Hola, ¿podemos coordinar una visita?</td><td>no</td></tr>
+        <tr><td>g-02</td><td>c-01</td><td>u-03</td><td>¡Claro! ¿Te va bien el sábado por la tarde?</td><td>no</td></tr>
+        <tr><td>g-03</td><td>c-01</td><td>—</td><td>Visita propuesta para el sábado.</td><td>sí</td></tr>
+        <tr><td>g-04</td><td>c-02</td><td>u-02</td><td>Buenas tardes, me interesa Bruno.</td><td>no</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel" role="tabpanel" id="t-visitas" aria-labelledby="tb-visitas">
+      <h3 class="sr">Adopciones y visitas</h3>
+      <p class="meta">Tabla <code>adoptions</code>. Guarda la coordinación de la visita y su estado; así el seguimiento no depende de un chat.</p>
+      <div class="tw"><table><caption>Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>adopter_id</th><th>pet_id</th><th>fecha</th><th>hora</th><th>lugar</th><th>estado</th></tr></thead><tbody>
+        <tr><td>a-01</td><td>u-01</td><td>p-01</td><td>2026-12-05</td><td>16:00</td><td>Parque de ejemplo</td><td>pendiente</td></tr>
+        <tr><td>a-02</td><td>u-02</td><td>p-03</td><td>2026-12-06</td><td>11:00</td><td>Local de la ONG</td><td>aceptada</td></tr>
+        <tr><td>a-03</td><td>u-02</td><td>p-02</td><td>2026-11-20</td><td>15:30</td><td>Local de la ONG</td><td>completada</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel" role="tabpanel" id="t-reportes" aria-labelledby="tb-reportes">
+      <h3 class="sr">Reportes</h3>
+      <p class="meta">Tabla <code>reports</code>. Un reporte apunta exactamente a un objetivo: una mascota, un usuario o un mensaje. Solo el administrador los resuelve, y queda constancia en el registro de auditoría.</p>
+      <div class="tw"><table><caption>Datos de ejemplo ficticios</caption><thead><tr><th>id</th><th>reporter_id</th><th>target_type</th><th>objetivo</th><th>estado</th><th>resolución</th></tr></thead><tbody>
+        <tr><td>r-01</td><td>u-01</td><td>mascota</td><td>p-04</td><td>abierto</td><td>—</td></tr>
+        <tr><td>r-02</td><td>u-02</td><td>mensaje</td><td>g-04</td><td>resuelto</td><td>sin infracción</td></tr>
+        <tr><td>r-03</td><td>u-03</td><td>usuario</td><td>u-02</td><td>en revisión</td><td>—</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. OPCIONES -->
+<section class="tint" id="opciones" aria-labelledby="h-opc">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge pr">Propuesta</span>
+      <h2 id="h-opc">Tres formas de montarlo, con precios y fuentes</h2>
+      <p>Cada precio enlaza a la página oficial del proveedor y fue consultado el 26-nov-2026. No incluyen impuestos y no se convierten a soles porque no se cita un tipo de cambio. Las cifras que son cálculo propio llevan la etiqueta <span class="tag est">estimación</span>; las que no pudieron confirmarse, <span class="tag nv">no verificado</span>.</p>
+    </div>
+
+    <div class="opts">
+      <article class="opt rec" aria-labelledby="o0">
+        <span class="badge ex rk" style="background:var(--sage);color:#fff">Recomendada para empezar</span>
+        <h3 id="o0">Opción 0 · Backend como servicio</h3>
+        <p class="sub">Frontend actual en Hostinger + Supabase (PostgreSQL, autenticación, archivos y realtime).</p>
+        <div class="cost"><a class="price" href="https://supabase.com/pricing">USD 0</a> <small>Free</small><br><a class="price" href="https://supabase.com/pricing">desde USD 25/mes</a> <small>Pro</small></div>
+        <dl>
+          <div><dt>Qué incluye</dt><dd>Todo lo del diagrama con el menor desarrollo. Es PostgreSQL, así que el modelo relacional se usa tal cual.</dd></div>
+          <div><dt>Límites</dt><dd>En Free: pausa tras 7 días sin actividad y sin backups. Dependencia de un proveedor externo, aunque la base es PostgreSQL estándar y se puede exportar.</dd></div>
+          <div><dt>Despliegue</dt><dd>Se sube el nuevo <code>dist/</code> a Hostinger y se aplican migraciones SQL versionadas.</dd></div>
+          <div><dt>Reversión</dt><dd>Se vuelve a subir el <code>dist/</code> anterior. Para la base: migraciones inversas escritas de antemano o restaurar un respaldo.</dd></div>
+          <div><dt>Respaldos</dt><dd>Pro: diarios, 7 días. Free: ninguno; se compensa con <code>pg_dump</code> nocturno a Backblaze B2, cuyos primeros 10 GB cuestan <a class="price" href="https://www.backblaze.com/cloud-storage/pricing">USD 0</a>.</dd></div>
+        </dl>
+        <p><span class="tag ok">verificado en página oficial</span></p>
+      </article>
+
+      <article class="opt" aria-labelledby="o1">
+        <h3 id="o1">Opción 1 · Un VPS con Docker</h3>
+        <p class="sub">PostgreSQL, API propia, proxy con HTTPS y fotos en disco o en objetos. Hay que construir lo que en la Opción 0 viene hecho.</p>
+        <div class="cost"><a class="price" href="https://www.hostinger.com/vps-hosting">≈ USD 9 a 15</a> <small>al mes</small></div>
+        <dl>
+          <div><dt>Qué incluye</dt><dd>Control total y costo fijo predecible. Unos cientos de usuarios caben en un servidor pequeño.</dd></div>
+          <div><dt>Límites</dt><dd>Hay que parchear el sistema, vigilar el disco y atender caídas. Un solo servidor es un punto único de falla. Hostinger se paga por 24 meses por adelantado. Además, correo transaccional aparte (no cotizado aquí).</dd></div>
+          <div><dt>Despliegue</dt><dd>Imágenes Docker con etiqueta de versión; se levanta la nueva y se comprueba un endpoint de salud antes de enviarle tráfico.</dd></div>
+          <div><dt>Reversión</dt><dd>Volver a la etiqueta anterior, en segundos. Las migraciones se escriben compatibles hacia atrás.</dd></div>
+          <div><dt>Respaldos</dt><dd>Hostinger indica backups semanales gratuitos <span class="tag nv">no verificado cuánto se conservan</span>. Además, <code>pg_dump</code> nocturno cifrado a un almacén externo.</dd></div>
+        </dl>
+        <p><span class="tag ok">verificado en páginas oficiales</span> <span class="tag nv">snapshots adicionales en Hostinger: no verificado</span></p>
+      </article>
+
+      <article class="opt" aria-labelledby="o2">
+        <h3 id="o2">Opción 2 · Nube gestionada (AWS)</h3>
+        <p class="sub">RDS PostgreSQL, API en contenedores (ECS Fargate) tras un balanceador, con despliegue blue/green.</p>
+        <div class="cost"><a class="price" href="#aws-detalle">≈ USD 55 a 67</a> <small>al mes</small> <span class="tag est">estimación</span></div>
+        <dl>
+          <div><dt>Qué incluye</dt><dd>Respaldos automáticos con restauración a un punto en el tiempo, escalado, blue/green y alta disponibilidad opcional.</dd></div>
+          <div><dt>Límites</dt><dd>Complejidad operativa alta, facturación por uso con riesgo de sorpresas y un costo base de unos <a class="price" href="#aws-detalle">USD 55</a> aunque casi no haya usuarios.</dd></div>
+          <div><dt>Despliegue</dt><dd>CodeDeploy levanta la versión nueva (verde) junto a la actual (azul), prueba y cambia el tráfico.</dd></div>
+          <div><dt>Reversión</dt><dd>Devolver el tráfico al entorno azul, que sigue vivo durante una ventana configurable.</dd></div>
+          <div><dt>Respaldos</dt><dd>Los de RDS, incluidos; el almacenamiento y backups de 20 GB se estiman aparte <span class="tag nv">no verificado</span>.</dd></div>
+        </dl>
+        <p>Costo de referencia en us-east-1, uso bajo. <span class="tag est">estimación</span></p>
+      </article>
+    </div>
+
+    <details class="more" open>
+      <summary>Opción 0 en detalle: Supabase y Firebase</summary>
+      <div class="tw"><table>
+        <caption>Límites de cada plan. Consultado el 26-nov-2026 en las páginas oficiales. «—» = no consta en las fuentes consultadas.</caption>
+        <thead><tr><th scope="col">Dato</th><th scope="col">Supabase Free</th><th scope="col">Supabase Pro</th><th scope="col">Firebase Spark</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Precio</th><td><a class="price" href="https://supabase.com/pricing">USD 0</a></td><td><a class="price" href="https://supabase.com/pricing">desde USD 25/mes</a></td><td><a class="price" href="https://firebase.google.com/pricing">USD 0</a></td></tr>
+          <tr><th scope="row">Base de datos</th><td>500 MB</td><td>8 GB</td><td>Firestore 1 GiB (NoSQL)</td></tr>
+          <tr><th scope="row">Archivos</th><td>1 GB</td><td>100 GB</td><td><strong>No disponible</strong>: Cloud Storage exige el plan Blaze (tarjeta)</td></tr>
+          <tr><th scope="row">Egress</th><td>5 GB</td><td>250 GB</td><td>—</td></tr>
+          <tr><th scope="row">Usuarios activos</th><td>50 000 MAU</td><td>100 000 MAU</td><td>50 000 MAU (Auth)</td></tr>
+          <tr><th scope="row">Realtime</th><td>200 conexiones, 2 M mensajes</td><td>500 conexiones</td><td>—</td></tr>
+          <tr><th scope="row">Pausa por inactividad</th><td><strong>Sí, tras 7 días</strong></td><td>No</td><td>—</td></tr>
+          <tr><th scope="row">Backups</th><td><strong>No incluidos</strong></td><td>Diarios, 7 días</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint" style="padding:0 22px 18px">Firebase queda descartado como primera opción: obliga a rediseñar el modelo a documentos y a pasar a Blaze para fotos o funciones. Límites leídos por extracción automática de la página; confirmar en el panel antes de contratar.</p>
+    </details>
+
+    <details class="more">
+      <summary>Opción 1 en detalle: precios de VPS</summary>
+      <div class="tw"><table>
+        <caption>Consultado el 26-nov-2026. Los precios en euros no se convierten a dólares.</caption>
+        <thead><tr><th scope="col">Proveedor y plan</th><th scope="col">Recursos</th><th scope="col">Precio</th></tr></thead>
+        <tbody>
+          <tr><td>Hostinger VPS KVM 1</td><td>1 vCPU, 4 GB RAM, 50 GB NVMe</td><td><a class="price" href="https://www.hostinger.com/vps-hosting">USD 6.49/mes</a> promocional (24 meses por adelantado, <a class="price" href="https://www.hostinger.com/vps-hosting">USD 155.76</a>); renueva a <a class="price" href="https://www.hostinger.com/vps-hosting">USD 11.99</a></td></tr>
+          <tr><td>Hostinger VPS KVM 2</td><td>2 vCPU, 8 GB RAM, 100 GB NVMe</td><td><a class="price" href="https://www.hostinger.com/vps-hosting">USD 8.79/mes</a> promocional (24 meses por adelantado, <a class="price" href="https://www.hostinger.com/vps-hosting">USD 210.96</a>); renueva a <a class="price" href="https://www.hostinger.com/vps-hosting">USD 14.99</a></td></tr>
+          <tr><td>Hetzner Cloud CPX12</td><td>1 vCPU, 2 GB RAM, 40 GB NVMe</td><td><a class="price" href="https://www.hetzner.com/cloud/regular-performance">EUR 9.99/mes</a> sin IVA (Helsinki)</td></tr>
+          <tr><td>Hetzner Cloud CPX22</td><td>2 vCPU, 4 GB RAM, 80 GB NVMe</td><td><a class="price" href="https://www.hetzner.com/cloud/regular-performance">EUR 16.99/mes</a> sin IVA (Helsinki)</td></tr>
+          <tr><td>DigitalOcean Droplet</td><td>1 vCPU, 2 GiB RAM, 50 GiB SSD</td><td><a class="price" href="https://www.digitalocean.com/pricing/droplets">USD 12/mes</a>; backups semanales +20 % (<a class="price" href="https://www.digitalocean.com/pricing/droplets">USD 2.40</a>, cálculo propio) <span class="tag est">estimación</span></td></tr>
+          <tr><td>Backblaze B2 (copias <code>pg_dump</code>)</td><td>Primeros 10 GB gratis</td><td><a class="price" href="https://www.backblaze.com/cloud-storage/pricing">USD 0</a> si la copia pesa menos de 10 GB (la página no indica la moneda; se asume USD)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint" style="padding:0 22px 18px">Los centros de datos de Hetzner están en Europa, EE. UU. y Singapur, lejos de Perú, con más latencia; en Hostinger no se verificó la ubicación de los servidores. En Hetzner ya no aparece el plan CX22; figuran los CPX.</p>
+    </details>
+
+    <details class="more" id="aws-detalle">
+      <summary>Opción 2 en detalle: cómo se llega a ≈ 55 dólares al mes</summary>
+      <div class="tw"><table>
+        <caption>Región us-east-1, uso bajo, una tarea pequeña; cálculo propio con 730 horas al mes.</caption>
+        <thead><tr><th scope="col">Componente</th><th scope="col">Cálculo</th><th scope="col">USD al mes</th><th scope="col">Estado</th></tr></thead>
+        <tbody>
+          <tr><td>RDS PostgreSQL db.t4g.micro, una zona</td><td><a class="price" href="https://aws.amazon.com/rds/postgresql/pricing/">USD 0.016</a> por hora</td><td><a class="price" href="https://aws.amazon.com/rds/postgresql/pricing/">USD 11.68</a></td><td><span class="tag ok">tarifa verificada</span></td></tr>
+          <tr><td>RDS Multi-AZ (opcional)</td><td><a class="price" href="https://aws.amazon.com/rds/postgresql/pricing/">USD 0.032</a> por hora</td><td><a class="price" href="https://aws.amazon.com/rds/postgresql/pricing/">USD 23.36</a></td><td><span class="tag ok">tarifa verificada</span></td></tr>
+          <tr><td>RDS almacenamiento y backups, 20 GB</td><td>aproximado</td><td><a class="price" href="https://aws.amazon.com/rds/postgresql/pricing/">USD 3</a></td><td><span class="tag nv">no verificado</span></td></tr>
+          <tr><td>Fargate, 0.25 vCPU y 0.5 GB ARM</td><td>tarifas por hora derivadas</td><td><a class="price" href="https://aws.amazon.com/fargate/pricing/">USD 7.21</a></td><td><span class="tag est">estimación</span></td></tr>
+          <tr><td>ALB, cargo fijo</td><td><a class="price" href="https://aws.amazon.com/elasticloadbalancing/pricing/">USD 0.0225</a> por hora</td><td><a class="price" href="https://aws.amazon.com/elasticloadbalancing/pricing/">USD 16.43</a></td><td><span class="tag ok">verificado</span></td></tr>
+          <tr><td>ALB, LCU</td><td><a class="price" href="https://aws.amazon.com/elasticloadbalancing/pricing/">USD 0.008</a> por LCU-hora; depende del tráfico</td><td><a class="price" href="https://aws.amazon.com/elasticloadbalancing/pricing/">USD 5.84</a></td><td><span class="tag est">estimación</span></td></tr>
+          <tr><td>3 direcciones IPv4 públicas</td><td><a class="price" href="https://aws.amazon.com/vpc/pricing/">USD 0.005</a> por hora cada una; cantidad supuesta</td><td><a class="price" href="https://aws.amazon.com/vpc/pricing/">USD 10.95</a></td><td><span class="tag ok">tarifa verificada</span></td></tr>
+          <tr><td><strong>Total, una zona</strong></td><td>suma de los componentes</td><td><strong><a class="price" href="#aws-detalle">≈ USD 55</a></strong></td><td><span class="tag est">estimación</span></td></tr>
+          <tr><td><strong>Total, con RDS Multi-AZ</strong></td><td>suma de los componentes</td><td><strong><a class="price" href="#aws-detalle">≈ USD 67</a></strong></td><td><span class="tag est">estimación</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint" style="padding:0 22px 18px">En São Paulo, RDS t4g.micro cuesta <a class="price" href="https://aws.amazon.com/rds/postgresql/pricing/">USD 24.82/mes</a>, más del doble. Esto excluye correo, dominio, transferencia de datos y fotos en S3.</p>
+    </details>
+
+    <div class="reco" role="region" aria-labelledby="h-reco">
+      <span class="badge pr" style="background:#fff">Propuesta</span>
+      <h3 id="h-reco" style="margin-top:12px">Recomendación</h3>
+      <ol>
+        <li><strong>Empezar con la Opción 0 usando Supabase.</strong> Es la única que cabe en un presupuesto casi nulo, reutiliza el modelo relacional y evita construir autenticación, realtime y almacenamiento desde cero.</li>
+        <li><strong>Para el piloto con la ONG real, pasar a Pro (<a class="price" href="https://supabase.com/pricing">USD 25/mes</a>)</strong> o mantener Free solo con respaldo nocturno propio y vigilancia de la pausa de 7 días. Sin respaldos ni disponibilidad continua, no se deberían guardar datos de personas reales.</li>
+        <li><strong>Ruta de salida a la Opción 1:</strong> como la base es PostgreSQL estándar, si el piloto crece, si la ONG exige datos en un servidor propio o si Pro deja de convenir, se migra con <code>pg_dump</code> a un VPS (<a class="price" href="https://www.hostinger.com/vps-hosting">≈ USD 9 a 15</a>).</li>
+        <li><strong>La Opción 2 no se justifica para este piloto:</strong> cuesta <a class="price" href="#aws-detalle">≈ USD 55 a 67</a> al mes (estimación) y exige conocimientos de operación que el equipo no necesita todavía.</li>
+        <li><strong>Antes de cualquier lanzamiento:</strong> consulta con un abogado sobre la Ley 29733, inscripción del banco de datos, política de privacidad y una prueba de restauración de respaldos.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 7. LEGAL -->
+<section id="legal" aria-labelledby="h-legal">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge pr">Propuesta</span>
+      <h2 id="h-legal">Datos personales: Ley 29733</h2>
+      <p>Un piloto con personas reales obliga a cuidar sus datos. Esto es una guía técnica para diseñar la app, no asesoría legal.</p>
+    </div>
+    <div class="legal-note">
+      <p><strong>Consultar con un abogado.</strong> La Ley 29733 tiene un reglamento nuevo: el Decreto Supremo 016-2024-JUS, publicado el 30-nov-2024, que derogó el D.S. 003-2013-JUS. Entró en vigencia a los 120 días calendario; las fuentes consultadas dan el 31 de marzo de 2025 y una indica el 29 o 30, así que la fecha exacta debe confirmarse en el texto oficial. No se encontró ninguna modificación posterior, pero tampoco se pudo confirmar su ausencia. Conviene validar con un abogado los artículos exactos, la edad para consentir de menores y si la ONG debe designar un Oficial de Datos Personales.</p>
+    </div>
+    <div class="legal-grid">
+      <div class="lg"><h3>Consentimiento</h3><p>Casilla no premarcada, texto claro sobre qué datos se recogen y para qué, y enlace a la política de privacidad. La fecha queda en <code>profiles.consent_at</code>. Consentimiento aparte para correos promocionales.</p></div>
+      <div class="lg"><h3>Finalidad</h3><p>Los datos se usan solo para el proceso de adopción: coincidencias, contacto y visitas. Nada de publicidad ni cesión a terceros sin nuevo consentimiento.</p></div>
+      <div class="lg"><h3>Minimización</h3><p>No pedir DNI, fecha de nacimiento ni dirección exacta; basta el distrito. El cuestionario de vivienda se limita a lo que usa el motor de compatibilidad.</p></div>
+      <div class="lg"><h3>Registro del banco de datos</h3><p>Según El Peruano, la inscripción en el Registro Nacional de Protección de Datos Personales de la ANPD es gratuita y en línea desde el 31-mar-2025. El titular del banco de datos sería la ONG. Solo se leyó el resumen de la nota.</p></div>
+      <div class="lg"><h3>Derechos ARCO</h3><p>Acceso, rectificación, cancelación y oposición. Diseño: pantalla «Mi cuenta» con descargar mis datos y eliminar mi cuenta, y un correo de contacto de la ONG. El reglamento nuevo reconoce la portabilidad como parte del acceso.</p></div>
+      <div class="lg"><h3>Conservación</h3><p>Definir plazos (propuesta a validar): cuentas inactivas, mensajes y reportes con límite de tiempo; borrado lógico y borrado físico programado.</p></div>
+      <div class="lg"><h3>Incidentes</h3><p>El reglamento nuevo exige notificar a la ANPD en 48 horas ciertos incidentes de gran magnitud o con datos sensibles, según El Peruano. Preparar un procedimiento escrito.</p></div>
+      <div class="lg"><h3>Seguridad por filas</h3><p>Cada usuario solo lee sus intereses, notificaciones y chats donde es miembro; el responsable solo ve intereses de sus mascotas; solo el administrador aprueba mascotas y resuelve reportes. El rol nunca se confía al cliente.</p></div>
+      <div class="lg"><h3>Fotos de personas</h3><p>Fotos de mascotas sí; avatares de personas, opcionales. No publicar fotos de adoptantes ni de menores; si una foto de mascota incluye personas, pedir autorización. Sin reconocimiento facial.</p></div>
+      <div class="lg"><h3>Otras medidas</h3><p>Contraseñas con hash gestionadas por el proveedor, HTTPS, claves de servicio solo en servidor, auditoría de la moderación y segundo factor para administradores.</p></div>
+    </div>
+    <ul class="srcs">
+      <li>Decreto Supremo 016-2024-JUS en el Congreso: <a href="https://www.congreso.gob.pe/Docs/DGP/DIDP/files/ds_016-2024-jus.pdf">ds_016-2024-jus.pdf</a> (el enlace devolvió error al intentar leerlo; su contenido no se pudo verificar directamente).</li>
+      <li>El Peruano, vigencia del reglamento: <a href="https://www.elperuano.pe/noticia/266995-minjusdh-el-lunes-31-regira-nuevo-reglamento-de-ley">nota del 31 de marzo</a>.</li>
+      <li>Portal de la ANPD: <a href="https://www.gob.pe/institucion/anpd/normas-legales/6554453-16-2024-jus">norma 16-2024-JUS</a> (no accesible desde la herramienta de consulta).</li>
+      <li>El Peruano, registro en el RNPD: <a href="https://www.elperuano.pe/noticia/272457-tienes-datos-personales-de-clientes-o-usuarios-registralos-gratis-y-en-linea-en-el-rnpd-como-exige-la-ley">nota sobre inscripción gratuita</a>. Fuentes consultadas el 26-nov-2026.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8. PLAN -->
+<section class="tint" id="plan" aria-labelledby="h-plan">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge pr">Propuesta</span>
+      <h2 id="h-plan">Plan por fases</h2>
+      <p>Las horas son <strong>estimaciones</strong> de horas-persona para un desarrollador con experiencia en el stack; no hay medición real. Con la Opción 0, las fases 1 a 4 se acortan porque el proveedor ya trae autenticación, realtime y almacenamiento.</p>
+    </div>
+    <div class="plan">
+      <div class="ph" style="--lo:16;--hi:24"><div><h3>0. Decisiones y marco legal</h3><p>Elegir opción, consulta legal, política de privacidad y términos.</p></div><div><div class="hrs"><span>16 a 24 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:32;--hi:48"><div><h3>1. Base de datos y autenticación</h3><p>Migraciones SQL del modelo, seguridad por filas, cuentas reales y roles.</p></div><div><div class="hrs"><span>32 a 48 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:40;--hi:56"><div><h3>2. Migrar servicios</h3><p>Reescribir la capa de servicios contra el backend y ajustar las pruebas.</p></div><div><div class="hrs"><span>40 a 56 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:12;--hi:20"><div><h3>3. Fotos</h3><p>Subida, redimensión a WebP, límites y revisión de moderación.</p></div><div><div class="hrs"><span>12 a 20 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:20;--hi:32"><div><h3>4. Chat en tiempo real</h3><p>Conversaciones, miembros, mensajes, lectura y reconexión.</p></div><div><div class="hrs"><span>20 a 32 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:16;--hi:32"><div><h3>5. Notificaciones</h3><p>Correo transaccional; Web Push como segunda etapa.</p></div><div><div class="hrs"><span>16 a 32 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:16;--hi:24"><div><h3>6. Moderación y auditoría</h3><p>Reportes reales, aprobación de mascotas y registro de auditoría.</p></div><div><div class="hrs"><span>16 a 24 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:24;--hi:32"><div><h3>7. Seguridad, respaldos y pruebas</h3><p>Revisión de políticas por filas, prueba de restauración y carga ligera.</p></div><div><div class="hrs"><span>24 a 32 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="ph" style="--lo:16;--hi:24"><div><h3>8. Piloto y acompañamiento</h3><p>Capacitación de la ONG, soporte y ajustes.</p></div><div><div class="hrs"><span>16 a 24 h</span><span class="tag est">estimación</span></div><div class="bar" aria-hidden="true"><i></i><b></b></div></div></div>
+      <div class="total"><span>Total de horas-persona</span><strong>192 a 292 h <span class="tag est" style="font-family:Nunito,sans-serif">estimación</span></strong></div>
+    </div>
+    <p class="hint">La barra oscura marca el mínimo estimado; la clara, el máximo.</p>
+  </div>
+</section>
+
+<!-- 9. LA ONG -->
+<section id="ong" aria-labelledby="h-ong">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge pr">Propuesta</span>
+      <h2 id="h-ong">Qué necesitamos de la ONG</h2>
+      <p>Antes de escribir la primera línea del piloto hace falta que la ONG aporte lo siguiente. Puedes marcar lo que ya tienen; no se guarda nada.</p>
+    </div>
+    <div class="need">
+      <fieldset><legend>Personas y decisiones</legend>
+        <label><input type="checkbox"><span>Una persona responsable del piloto, que decida y atienda la moderación.</span></label>
+        <label><input type="checkbox"><span>Administradores de la ONG que usarán segundo factor de acceso.</span></label>
+        <label><input type="checkbox"><span>Elegir la opción de infraestructura (se propone la Opción 0).</span></label>
+        <label><input type="checkbox"><span>Presupuesto aprobado: <a class="price" href="https://supabase.com/pricing">desde USD 25/mes</a> si se contrata Supabase Pro.</span></label>
+        <label><input type="checkbox"><span>Cuenta del proveedor a nombre de la ONG.</span></label>
+      </fieldset>
+      <fieldset><legend>Contenido</legend>
+        <label><input type="checkbox"><span>Datos de las mascotas: nombre, personalidad y estado de cada una.</span></label>
+        <label><input type="checkbox"><span>Fotos de las mascotas, con permiso para publicarlas.</span></label>
+        <label><input type="checkbox"><span>Si una foto incluye personas, su autorización; sin fotos de adoptantes ni de menores.</span></label>
+        <label><input type="checkbox"><span>Políticas de adopción: qué se pregunta al adoptante, cuándo se aprueba o rechaza una publicación y cómo se coordinan las visitas.</span></label>
+      </fieldset>
+      <fieldset><legend>Datos personales y legal</legend>
+        <label><input type="checkbox"><span>Revisión por un abogado: Ley 29733, reglamento vigente, edad para consentir y si hace falta un Oficial de Datos Personales.</span></label>
+        <label><input type="checkbox"><span>Política de privacidad y términos de uso.</span></label>
+        <label><input type="checkbox"><span>Correo de contacto de la ONG para los derechos ARCO.</span></label>
+        <label><input type="checkbox"><span>Inscripción del banco de datos de la ONG en el RNPD.</span></label>
+        <label><input type="checkbox"><span>Plazos de conservación de cuentas, mensajes y reportes.</span></label>
+        <label><input type="checkbox"><span>Procedimiento escrito para incidentes (aviso a la ANPD en 48 horas en los casos que corresponda).</span></label>
+      </fieldset>
+      <fieldset><legend>Antes de abrir al público</legend>
+        <label><input type="checkbox"><span>Tiempo del equipo de la ONG para la capacitación y el acompañamiento del piloto.</span></label>
+        <label><input type="checkbox"><span>Prueba de restauración de un respaldo superada.</span></label>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p><strong>KuyayPet · propuesta de piloto</strong></p>
+      <p>Propuesta del 27-nov-2026. Propuesta académica; precios consultados el 26-nov-2026.</p>
+    </div>
+    <p><a href="https://firebrick-cod-910257.hostingersite.com/">Prototipo en vivo</a> · <a href="#inicio">Volver arriba</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+document.documentElement.classList.add('js');
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Tabs ---------- */
+var tabs=[].slice.call(document.querySelectorAll('#tabs [role=tab]'));
+var panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'))});
+function showTab(i,focus){
+  tabs.forEach(function(t,j){var on=i===j;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on;});
+  if(focus)tabs[i].focus();
+}
+tabs.forEach(function(t,i){
+  t.addEventListener('click',function(){showTab(i)});
+  t.addEventListener('keydown',function(e){
+    var n=null;
+    if(e.key==='ArrowRight')n=(i+1)%tabs.length;
+    else if(e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;
+    else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;
+    if(n!==null){e.preventDefault();showTab(n,true)}
+  });
+});
+showTab(0);
+
+/* ---------- Blue/green simulation ---------- */
+var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg';
+var msg=$('sim-estado'),bD=$('b-deploy'),bT=$('b-test'),bS=$('b-switch'),bB=$('b-back'),bR=$('b-reset');
+var checks=[].slice.call(document.querySelectorAll('#checks li'));
+var stepEls={};[].forEach.call(document.querySelectorAll('#steps li'),function(li){stepEls[li.dataset.s]=li});
+var st,timers=[];
+function later(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function reset(){
+  clearTimers();
+  st={green:'empty',w:0,busy:false,tested:false};
+  checks.forEach(function(c){c.className=''});
+  say('Todo el tráfico va a Azul, la versión actual. Verde está vacío. Empieza desplegando la versión nueva en Verde: nadie la ve todavía.');
+  render('deploy');
+}
+function say(t){msg.textContent=t}
+function render(active,done){
+  var w=st.w,a=100-w;
+  $('w-azul').textContent=a+' %';$('w-verde').textContent=w+' %';
+  $('s-router-a').textContent='Azul '+a+' %';$('s-router-b').textContent='Verde '+w+' %';
+  var pb=$('pb'),pg=$('pg');
+  pb.setAttribute('stroke-width',2+10*a/100);pg.setAttribute('stroke-width',2+10*w/100);
+  var azul,verde,ver;
+  if(w===0)azul='En vivo';else if(w===100)azul='En espera, listo para volver atrás';else azul='En vivo, recibe '+a+' %';
+  switch(st.green){
+    case'empty':verde='Vacío';ver='Sin versión';break;
+    case'deploying':verde='Desplegando…';ver='Versión nueva';break;
+    case'ready':verde=w===0?'Lista, sin tráfico':'En vivo, recibe '+w+' %';ver='Versión nueva';break;
+    case'testing':verde='Probando…';ver='Versión nueva';break;
+    case'tested':verde=w===0?'Probada y sana, sin tráfico':(w===100?'En vivo, recibe 100 %':'En vivo, recibe '+w+' %');ver='Versión nueva';break;
+  }
+  if(w>0)verde='En vivo, recibe '+w+' %';
+  $('s-azul').textContent=azul;$('s-verde').textContent=verde;$('v-ver').textContent=ver;
+  $('e-verde').setAttribute('stroke-dasharray',st.green==='empty'?'8 6':'0');
+  $('e-verde').setAttribute('fill',st.green==='empty'?'#fff':'#E1EFE5');
+  bD.disabled=st.busy||st.green!=='empty';
+  bT.disabled=st.busy||!(st.green==='ready')||w>0;
+  bS.disabled=st.busy||!(st.green==='ready'||st.green==='tested')||w>0;
+  bB.disabled=!(w>0);
+  var order=['deploy','test','switch','back'],seen=false;
+  order.forEach(function(k){
+    var li=stepEls[k];li.className='';
+    if(k===active){li.className='on';seen=true}
+    else if(!seen&&(done||[]).indexOf(k)>-1)li.className='done';
+  });
+}
+function mark(active){
+  var d=[];
+  if(st.green!=='empty'&&st.green!=='deploying')d.push('deploy');
+  if(st.tested)d.push('test');
+  if(st.w===100)d.push('switch');
+  render(active,d);
+}
+bD.addEventListener('click',function(){
+  st.busy=true;st.green='deploying';
+  say('Instalando la versión nueva en Verde. Los usuarios siguen usando Azul sin notar nada.');
+  render('deploy');
+  later(function(){
+    st.busy=false;st.green='ready';
+    say('Verde ya tiene la versión nueva, pero no recibe tráfico. Ahora conviene probarla antes de mover a la gente.');
+    mark('test');bT.focus();
+  },1600);
+});
+bT.addEventListener('click',function(){
+  st.busy=true;st.green='testing';st.tested=false;
+  checks.forEach(function(c){c.className=''});
+  say('Probando Verde con visitas de prueba (simulado). Prueba 1 de 4: la aplicación responde…');
+  render('test');
+  var i=0;
+  (function step(){
+    checks[i].className='run';
+    later(function(){
+      checks[i].className='ok';
+      i++;
+      if(i<checks.length){say('Prueba '+i+' correcta. Prueba '+(i+1)+' de 4: '+checks[i].textContent.toLowerCase()+'…');step()}
+      else{
+        st.busy=false;st.green='tested';st.tested=true;
+        say('Verde pasó las 4 pruebas de salud. Es seguro cambiar el tráfico.');
+        mark('switch');bS.focus();
+      }
+    },700);
+  })();
+});
+bS.addEventListener('click',function(){
+  var instant=document.querySelector('input[name=modo]:checked').value==='instant';
+  var warn=st.tested?'':' Ojo: no probaste Verde antes de cambiar; en la vida real es un riesgo.';
+  if(instant){
+    st.w=100;
+    say('Cambio instantáneo: todo el tráfico va a Verde. Azul queda encendido por si hay que volver atrás.'+warn);
+    mark('back');bB.focus();return;
+  }
+  st.busy=true;
+  say('Cambiando el tráfico poco a poco: Verde empieza a recibir 10 %. Si algo falla, puedes volver atrás.'+warn);
+  var steps=[10,25,50,100],k=0;
+  st.w=steps[0];render('switch');
+  (function next(){
+    later(function(){
+      k++;st.w=steps[k];
+      if(k<steps.length-1){say('Verde recibe '+st.w+' % del tráfico. Se vigila que no haya errores.');render('switch');next()}
+      else{st.busy=false;say('Todo el tráfico va a Verde. Azul queda encendido como respaldo, por si hay que volver atrás.');mark('back')}
+    },1400);
+  })();
+});
+bB.addEventListener('click',function(){
+  clearTimers();
+  st.busy=false;st.w=0;st.tested=false;
+  if(st.green==='testing'||st.green==='tested')st.green='ready';
+  checks.forEach(function(c){c.className=''});
+  say('Volviste atrás: todo el tráfico regresó a Azul al instante. Verde queda sin tráfico para revisar qué falló.');
+  mark('test');bT.focus();
+});
+bR.addEventListener('click',reset);
+reset();
+
+/* animated traffic dots (skipped with reduced motion) */
+if(!reduce){
+  var g=$('dots'),p0=$('p0'),pb2=$('pb'),pg2=$('pg');
+  var L0=p0.getTotalLength(),Lb=pb2.getTotalLength(),Lg=pg2.getTotalLength();
+  var dots=[],last=0,spawn=0;
+  function tick(ts){
+    if(!last)last=ts;var dt=Math.min(ts-last,60);last=ts;spawn+=dt;
+    if(spawn>380&&!document.hidden){spawn=0;
+      var c=document.createElementNS(NS,'circle');c.setAttribute('r','6');c.setAttribute('fill','#4A2E22');g.appendChild(c);
+      dots.push({el:c,seg:0,t:0,to:null});
+    }
+    for(var i=dots.length-1;i>=0;i--){
+      var d=dots[i];
+      d.t+=dt/(d.seg===0?850:1000);
+      if(d.t>=1){
+        if(d.seg===0){d.seg=1;d.t=0;d.to=Math.random()*100<st.w?'g':'b';d.el.setAttribute('fill',d.to==='g'?'#4F8A65':'#3A6EA5')}
+        else{g.removeChild(d.el);dots.splice(i,1);continue}
+      }
+      var path=d.seg===0?p0:(d.to==='g'?pg2:pb2),len=d.seg===0?L0:(d.to==='g'?Lg:Lb);
+      var pt=path.getPointAtLength(d.t*len);
+      d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+})();
+</script>
+</body>
+</html>
