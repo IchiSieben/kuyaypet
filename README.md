@@ -4,6 +4,7 @@ Prototipo interactivo de una app tipo “Tinder/Bumble” para **adopción de ma
 Curso Ingeniería de Software — UPCH 2026-2.
 
 - **Demo:** https://firebrick-cod-910257.hostingersite.com/ · espejo https://ichisieben.github.io/kuyaypet/
+- **Versión en producción:** `v1.1.1` (27-nov-2026). Vista previa: [`/v2/`](https://firebrick-cod-910257.hostingersite.com/v2/). Presentación de gestión de cambios: [`/cambios/`](https://firebrick-cod-910257.hostingersite.com/cambios/) (fuente en `presentacion-cambios/`). Propuesta de piloto para una ONG: [`/piloto/`](https://firebrick-cod-910257.hostingersite.com/piloto/) (fuente en `piloto/`).
 - **Cuentas demo** (contraseña `kuyay2026`): `adoptante@kuyaypet.pe`, `responsable@kuyaypet.pe`, `admin@kuyaypet.pe` — o los botones “Probar la demo como…”.
 - En escritorio aparece el **modo presentador**: tour guiado, cambio de rol, “Match garantizado”, reiniciar demo, QR y la lista de 26 HU.
 
