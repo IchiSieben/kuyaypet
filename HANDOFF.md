@@ -61,3 +61,5 @@
 
 ## Redesplegar Hostinger
 `npm run build` → `C:\Windows\System32\tar.exe -a -cf dist.zip -C dist .` → MCP generateUploadURL + TUS (ver DEPLOY.md) → `hosting_deployStaticSiteArchiveV1` (u901782070, dist.zip).
+
+- v0.5-ui (rediseño visual) integrado en esta rama (SC-2026-004); lógica y tests de main intactos.

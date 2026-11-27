@@ -82,3 +82,5 @@ Cada una tiene `data-hu`, un test Playwright y capturas en `docs/screenshots/`. 
 - Ninguno bloqueante.
 - `rclone link` hizo el PDF del manual legible para cualquiera con el enlace (no contiene secretos; solo las cuentas demo que ya están en el manual público).
 - **Primera carga tras el despliegue:** quien ya abrió la v0.2 conserva sus datos viejos en el navegador (sin error, porque los tipos no cambiaron). Para ver la semilla nueva, pulsa **Reiniciar demo**.
+
+- v0.5-ui (rediseño visual) integrado en esta rama (SC-2026-004); lógica y tests de main intactos.

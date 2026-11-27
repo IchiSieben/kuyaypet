@@ -1,8 +1,8 @@
 // HU-12: edit the textual info of an owned pet. Reflects instantly on PetProfile via the reactive store.
-import { ArrowLeft, Camera, X } from 'lucide-react';
+import { Camera, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Chip, EmptyState } from '@/components/ui';
+import { Button, Card, Chip, EmptyState, PageHeader } from '@/components/ui';
 import { PERSONALITY_OPTIONS } from '@/data/petTags';
 import { useCurrentUser } from '@/services/auth';
 import { processPhotoBatch, MAX_PET_PHOTOS } from '@/services/media';
@@ -62,117 +62,132 @@ export function EditPet() {
   };
 
   return (
-    <div className="scroll-area h-full px-5 pb-6 pt-4" data-hu="HU-12">
-      <button onClick={() => navigate('/responsable')} className="-ml-2 flex items-center gap-1 rounded-full px-2 py-1 font-semibold text-cocoa-500 hover:bg-cream-200">
-        <ArrowLeft size={18} /> Volver
-      </button>
-      <h1 className="mt-2 text-3xl font-extrabold">Editar información</h1>
-      <div className="mt-4 space-y-3.5">
-        <div>
-          <label htmlFor="name" className="label">
-            Nombre *
-          </label>
-          <input
-            id="name"
-            className={`input ${!form.name.trim() ? 'ring-2 ring-coral' : ''}`}
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-        </div>
-        <div>
-          <label htmlFor="breed" className="label">
-            Raza
-          </label>
-          <input id="breed" className="input" value={form.breed} onChange={(e) => setForm({ ...form, breed: e.target.value })} />
-        </div>
-        <div>
-          <label htmlFor="age" className="label">
-            Edad en meses
-          </label>
-          <input id="age" type="number" min={0} className="input" value={form.ageMonths} onChange={(e) => setForm({ ...form, ageMonths: Number(e.target.value) })} />
-        </div>
-        <div>
-          <label htmlFor="about" className="label">
-            Descripción / Sobre mí
-          </label>
-          <textarea id="about" rows={3} className="input resize-none" value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} />
-        </div>
-        <div>
-          <label htmlFor="story" className="label">
-            Historia
-          </label>
-          <textarea id="story" rows={3} className="input resize-none" value={form.story} onChange={(e) => setForm({ ...form, story: e.target.value })} />
-        </div>
-        <div>
-          <label htmlFor="care" className="label">
-            Cuidados especiales
-          </label>
-          <textarea id="care" rows={2} className="input resize-none" value={form.specialCare} onChange={(e) => setForm({ ...form, specialCare: e.target.value })} />
-        </div>
-        <div>
-          <p className="label">Fotos (máximo {MAX_PET_PHOTOS})</p>
-          <div className="grid grid-cols-4 gap-2">
-            {form.photos.map((src, i) => (
-              <div key={i} className="relative aspect-square overflow-hidden rounded-2xl bg-cream-200" data-testid="edit-photo">
-                <img src={src} alt="" className="h-full w-full object-cover" />
-                <button
-                  type="button"
-                  aria-label="Quitar foto"
-                  onClick={() => {
-                    if (form.photos.length <= 1) {
-                      setPhotoError('La mascota debe tener al menos una foto.');
-                      return;
-                    }
-                    setPhotoError('');
-                    setForm({ ...form, photos: form.photos.filter((_, idx) => idx !== i) });
-                  }}
-                  className="absolute right-1 top-1 rounded-full bg-white/90 p-1"
-                >
-                  <X size={14} />
-                </button>
+    <div className="h-full" data-hu="HU-12">
+      <div className="scroll-area h-full">
+        <div className="flex min-h-full flex-col">
+          <div className="flex-1 px-4">
+            <PageHeader
+              back="/responsable"
+              title="Editar información"
+              subtitle={`${pet.breed} · ${pet.district}`}
+              aside={pet.photos[0] ? <img src={pet.photos[0]} alt="" className="h-14 w-14 rounded-2xl bg-cream-200 object-cover shadow-soft" /> : undefined}
+            />
+            <Card className="space-y-4 p-4">
+              <div>
+                <label htmlFor="name" className="label">
+                  Nombre *
+                </label>
+                <input
+                  id="name"
+                  className={`input ${!form.name.trim() ? 'ring-2 ring-coral' : ''}`}
+                  aria-invalid={!form.name.trim()}
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
               </div>
-            ))}
-            {form.photos.length < MAX_PET_PHOTOS && (
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="flex aspect-square items-center justify-center rounded-2xl border-2 border-dashed border-cocoa/20 text-cocoa-300 hover:border-terra hover:text-terra"
-                aria-label="Agregar foto"
-              >
-                <Camera size={22} />
-              </button>
-            )}
+              <div>
+                <label htmlFor="breed" className="label">
+                  Raza
+                </label>
+                <input id="breed" className="input" value={form.breed} onChange={(e) => setForm({ ...form, breed: e.target.value })} />
+              </div>
+              <div>
+                <label htmlFor="age" className="label">
+                  Edad en meses
+                </label>
+                <input id="age" type="number" min={0} className="input tabular-nums" value={form.ageMonths} onChange={(e) => setForm({ ...form, ageMonths: Number(e.target.value) })} />
+              </div>
+            </Card>
+            <Card className="mt-4 space-y-4 p-4">
+              <div>
+                <label htmlFor="about" className="label">
+                  Descripción / Sobre mí
+                </label>
+                <textarea id="about" rows={3} className="input resize-none" value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} />
+              </div>
+              <div>
+                <label htmlFor="story" className="label">
+                  Historia
+                </label>
+                <textarea id="story" rows={3} className="input resize-none" value={form.story} onChange={(e) => setForm({ ...form, story: e.target.value })} />
+              </div>
+              <div>
+                <label htmlFor="care" className="label">
+                  Cuidados especiales
+                </label>
+                <textarea id="care" rows={2} className="input resize-none" value={form.specialCare} onChange={(e) => setForm({ ...form, specialCare: e.target.value })} />
+              </div>
+              {error && (
+                <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+                  {error}
+                </p>
+              )}
+            </Card>
+            <Card className="mt-4 space-y-4 p-4">
+              <div>
+                <p className="label">Fotos (máximo {MAX_PET_PHOTOS})</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {form.photos.map((src, i) => (
+                    <div key={i} className="relative aspect-square overflow-hidden rounded-2xl bg-cream-200" data-testid="edit-photo">
+                      <img src={src} alt="" className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        aria-label="Quitar foto"
+                        onClick={() => {
+                          if (form.photos.length <= 1) {
+                            setPhotoError('La mascota debe tener al menos una foto.');
+                            return;
+                          }
+                          setPhotoError('');
+                          setForm({ ...form, photos: form.photos.filter((_, idx) => idx !== i) });
+                        }}
+                        className="pressable absolute right-1 top-1 rounded-full bg-white/90 p-1 shadow-raised"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  {form.photos.length < MAX_PET_PHOTOS && (
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="pressable flex aspect-square items-center justify-center rounded-2xl border-2 border-dashed border-cocoa/20 text-cocoa-500 hover:border-terra hover:text-terra"
+                      aria-label="Agregar foto"
+                    >
+                      <Camera size={22} />
+                    </button>
+                  )}
+                </div>
+                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+                {photoError && (
+                  <p role="alert" className="mt-2 rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+                    {photoError}
+                  </p>
+                )}
+              </div>
+              <div>
+                <p className="label">Personalidad</p>
+                <div className="flex flex-wrap gap-2">
+                  {tagOptions.map((t) => (
+                    <Chip key={t} active={form.personality.includes(t)} onClick={() => toggleTag(t)}>
+                      {t}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            </Card>
+            <div className="h-6" aria-hidden />
           </div>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
-          {photoError && (
-            <p role="alert" className="mt-2 rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
-              {photoError}
-            </p>
-          )}
-        </div>
-        <div>
-          <p className="label">Personalidad</p>
-          <div className="flex flex-wrap gap-2">
-            {tagOptions.map((t) => (
-              <Chip key={t} active={form.personality.includes(t)} onClick={() => toggleTag(t)}>
-                {t}
-              </Chip>
-            ))}
+
+          <div className="glass sticky bottom-0 z-10 grid grid-cols-2 gap-3 px-4 pb-safe-b pt-3">
+            <Button block variant="outline" onClick={() => navigate('/responsable')}>
+              Cancelar
+            </Button>
+            <Button block variant="success" onClick={save}>
+              Guardar cambios
+            </Button>
           </div>
         </div>
-        {error && (
-          <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
-            {error}
-          </p>
-        )}
-      </div>
-      <div className="mt-6 flex gap-3">
-        <Button block variant="outline" onClick={() => navigate('/responsable')}>
-          Cancelar
-        </Button>
-        <Button block variant="success" onClick={save}>
-          Guardar cambios
-        </Button>
       </div>
     </div>
   );
