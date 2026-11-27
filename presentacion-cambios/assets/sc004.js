@@ -111,7 +111,7 @@ window.SC004_SLIDES = [
         ['wait', 'Aprobación formal: pendiente de firma']
       ]
     },
-    notes: 'Verificamos por ejecución el 27 de noviembre: Playwright dio 134 de 134 en tres contextos, local, vista previa y producción. En la vista previa, la primera corrida dio 133 de 134 por una falla intermitente en el registro, que pasó dos de dos al repetirla sola; la segunda corrida completa dio 134. Vitest: 51 de 51. En Lighthouse, accesibilidad, buenas prácticas y SEO se mantienen en 100; el rendimiento móvil pasó de 90, en una sola corrida, a una mediana de 95 en tres, con mucha variación, así que es indicativo. La aprobación formal sigue pendiente.'
+    notes: 'Verificamos por ejecución el 27 de noviembre: Playwright dio 134 de 134 en tres contextos, local, vista previa y producción. En la vista previa, la primera corrida dio 133 de 134 por una falla intermitente en el registro, que pasó dos de dos al repetirla sola; la segunda corrida completa dio 134. Vitest: 51 de 51. En Lighthouse, accesibilidad, buenas prácticas y SEO se mantienen en 100; el rendimiento móvil pasó de 90, en una sola corrida, a una mediana de 95 en tres, con mucha variación, así que es indicativo. La aprobación formal sigue pendiente. Después, el mismo día, corregimos un recorte en la barra inferior como versión 1.1.1, con una prueba nueva: 135 de 135 en la vista previa y en producción.'
   },
   {
     type: 'timeline', id: 'despliegue',
@@ -131,6 +131,6 @@ window.SC004_SLIDES = [
       d: 'Si el Comité aprueba, se cierra; si rechaza, se revierte a v1.0.1 (los assets antiguos siguen en el servidor).'
     },
     links: [{ t: 'PR #104 (abierto, sin integrar)', href: 'https://github.com/ClxNode/KuyayPet/pull/104' }],
-    notes: 'El despliegue fue en dos pasos: primero la vista previa en barra v2, con la suite completa en verde, y después la raíz como versión 1.1.0, con 39 archivos verificados por hash y otra vez 134 de 134. Hay que decirlo claro: se promovió antes de la decisión del Comité, lo que es una desviación del procedimiento, sección 1.6. El Comité debe regularizarla: si aprueba, se cierra la solicitud; si rechaza, se revierte a la 1.0.1 con un comando y purga de la caché. El PR 104 en el repositorio del grupo sigue abierto y sin integrar. Estado: pendiente de decisión y de firmas.'
+    notes: 'El despliegue fue en dos pasos: primero la vista previa en barra v2, con la suite completa en verde, y después la raíz como versión 1.1.0, con 39 archivos verificados por hash y otra vez 134 de 134. Hay que decirlo claro: se promovió antes de la decisión del Comité, lo que es una desviación del procedimiento, sección 1.6. El Comité debe regularizarla: si aprueba, se cierra la solicitud; si rechaza, se revierte a la 1.0.1 con un comando y purga de la caché. El PR 104 en el repositorio del grupo sigue abierto y sin integrar. Estado: pendiente de decisión y de firmas. Esa versión recortaba la etiqueta Perfil de la barra inferior; la corregimos como 1.1.1 siguiendo los mismos dos pasos, y la suite dio 135 de 135 en ambos.'
   }
 ];
