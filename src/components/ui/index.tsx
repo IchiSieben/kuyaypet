@@ -1,8 +1,8 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ChevronRight, X } from 'lucide-react';
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useUi } from '@/services/ui';
+import { toastDuration, useUi, type Toast } from '@/services/ui';
 
 type Variant = 'primary' | 'like' | 'success' | 'outline' | 'ghost' | 'soft' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
@@ -69,7 +69,7 @@ export function Chip({
     neutral: 'bg-white/70 text-cocoa-700 border-cocoa/10',
     terra: 'bg-terra-100/80 text-terra-600 border-terra/10',
     sage: 'bg-sage-100/80 text-sage-600 border-sage/10',
-    coral: 'bg-coral-100/80 text-coral-600 border-coral/10',
+    coral: 'bg-coral-100/80 text-coral-700 border-coral/10',
     honey: 'bg-honey-100/80 text-cocoa-700 border-honey/20',
   };
   const cls = `inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-semibold ${onClick ? 'pressable hover:border-terra/50' : ''} ${
@@ -166,33 +166,94 @@ export function ConfirmHost() {
   );
 }
 
+/** One toast. Owns its timer so it can pause while hovered or focused (UX-09) and offers a non-blocking action (UX-02/03). */
+function ToastItem({ t, reduce }: { t: Toast; reduce: boolean | null }) {
+  const dismiss = useUi((s) => s.dismissToast);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const timer = setTimeout(() => dismiss(t.id), toastDuration(t));
+    return () => clearTimeout(timer);
+  }, [paused, t, dismiss]);
+  const offset = t.placement === 'top' ? -20 : 20;
+  const body = (
+    <>
+      <span className="text-xl leading-none">{t.emoji ?? (t.tone === 'error' ? '⚠️' : t.tone === 'success' ? '✅' : '🐾')}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">{t.title}</span>
+        {t.body && <span className="block text-sm opacity-90">{t.body}</span>}
+      </span>
+    </>
+  );
+  return (
+    <motion.div
+      layout={!reduce}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      initial={{ opacity: 0, y: reduce ? 0 : offset, scale: reduce ? 1 : 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: reduce ? 0 : offset }}
+      transition={reduce ? { duration: 0 } : { type: 'spring', damping: 26, stiffness: 360 }}
+      className={`pointer-events-none flex w-full max-w-sm items-center gap-2 rounded-2xl py-3 pl-4 pr-3 text-left shadow-float ring-1 ring-white/15 backdrop-blur ${
+        t.tone === 'error' ? 'bg-coral-600/95 text-white' : t.tone === 'success' ? 'bg-sage-600/95 text-white' : 'bg-cocoa-900/90 text-cream'
+      }`}
+    >
+      {t.onClick ? (
+        <button type="button" onClick={t.onClick} className="pointer-events-auto flex min-w-0 flex-1 items-start gap-3 text-left">
+          {body}
+        </button>
+      ) : (
+        <div className="flex min-w-0 flex-1 items-start gap-3">{body}</div>
+      )}
+      {t.action && (
+        <button
+          type="button"
+          onClick={() => {
+            t.action?.onClick();
+            dismiss(t.id);
+          }}
+          className="pressable pointer-events-auto inline-flex h-11 shrink-0 items-center rounded-full bg-white/20 px-4 text-sm font-extrabold hover:bg-white/30"
+        >
+          {t.action.label}
+        </button>
+      )}
+      {t.tone === 'error' && (
+        <button type="button" aria-label="Cerrar aviso" onClick={() => dismiss(t.id)} className="pressable pointer-events-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/20">
+          <X size={18} aria-hidden />
+        </button>
+      )}
+    </motion.div>
+  );
+}
+
+/**
+ * Toasts live at the bottom, above the tab bar (UX-15), so they no longer cover the header and back/favourite controls.
+ * Only their buttons take pointer events: a passive toast never blocks the control under it.
+ */
 export function ToastHost() {
   const toasts = useUi((s) => s.toasts);
-  const dismiss = useUi((s) => s.dismissToast);
-  return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-[60] flex flex-col items-center gap-2 px-4" aria-live="polite">
+  const reduce = useReducedMotion();
+  const stack = (placement: 'bottom' | 'top') => (
+    <div
+      className={`absolute inset-x-0 flex flex-col items-center gap-2 px-4 ${
+        placement === 'top' ? 'top-[calc(env(safe-area-inset-top)+4.25rem)]' : 'bottom-[calc(5rem+env(safe-area-inset-bottom))]'
+      }`}
+    >
       <AnimatePresence>
-        {toasts.map((t) => (
-          <motion.button
-            key={t.id}
-            layout
-            onClick={() => (t.onClick ? t.onClick() : dismiss(t.id))}
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 360 }}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl px-4 py-3 text-left shadow-float ring-1 ring-white/15 backdrop-blur ${
-              t.tone === 'error' ? 'bg-coral-600/95 text-white' : t.tone === 'success' ? 'bg-sage/95 text-white' : 'bg-cocoa-900/90 text-cream'
-            }`}
-          >
-            <span className="text-xl leading-none">{t.emoji ?? (t.tone === 'error' ? '⚠️' : t.tone === 'success' ? '✅' : '🐾')}</span>
-            <span className="flex-1">
-              <span className="block font-bold">{t.title}</span>
-              {t.body && <span className="block text-sm opacity-90">{t.body}</span>}
-            </span>
-          </motion.button>
-        ))}
+        {toasts
+          .filter((t) => (t.placement ?? 'bottom') === placement)
+          .map((t) => (
+            <ToastItem key={t.id} t={t} reduce={reduce} />
+          ))}
       </AnimatePresence>
+    </div>
+  );
+  return (
+    <div aria-live="polite" className="pointer-events-none fixed inset-0 z-[60]">
+      {stack('top')}
+      {stack('bottom')}
     </div>
   );
 }
@@ -242,7 +303,8 @@ export const IconButton = forwardRef<
     surface: 'surface-3 text-cocoa-700 hover:text-terra hover:shadow-card',
     dark: 'glass-dark text-white hover:bg-cocoa-900/70',
   };
-  const sizes = { sm: 'h-9 w-9', md: 'h-11 w-11' };
+  // `sm` keeps its 36 px look; the ::after grows the touch target to 44 px (UX-17).
+  const sizes = { sm: `h-9 w-9 ${/absolute/.test(className) ? '' : 'relative'} after:absolute after:-inset-1 after:content-['']`, md: 'h-11 w-11' };
   return (
     <button
       ref={ref}
