@@ -1,3 +1,11 @@
+# HANDOFF — 2026-11-27 (producción `v1.1.1`)
+
+- **Producción:** https://firebrick-cod-910257.hostingersite.com/ = tag `v1.1.1` (`50d767b`, bundle `index-ZBnEwBBG.js`). Historial del 26/27-nov: `v1.0.1` (`7dd75a4`, arreglo del chat SC-2026-003) → `v1.1.0` (`c24ba18`, SC-2026-004) → `v1.1.1` (barra inferior). Suite contra la raíz: 135/135 (27-nov 01:53).
+- **Rutas publicadas:** `/v2/` (vista previa de v1.1.1, 135/135), `/cambios/` (presentación, 541 chequeos), `/piloto/` (propuesta de piloto para una ONG). Las tres están en el `navigateFallbackDenylist` del SW.
+- **Revertir:** `python deploy_tus.py ../revert-v1.1.0 --only index.html sw.js` (o `../revert-v1.0.1`, `../revert-v1.0.0`), desde `kuyaypet-tools/`. La herramienta purga la CDN; los assets viejos siguen en el servidor.
+- **Grupo (ClxNode/KuyayPet):** el código está en las PR #102 (chat) y #104 (SC-004, con `0372203`), ambas sin fusionar. La documentación en las PR #103 y #105, ya fusionadas. Producción va por delante del `main` del grupo hasta que se fusionen #102 y #104.
+- **Pendiente:** firmas y decisión del Comité para SC-2026-003 y SC-2026-004; 4 avatares `img/people/u-owner-{02,06,07,12}.webp` que dan 404 (defecto previo). Bitácora completa: `kuyaypet-tools/ESTADO_FINAL.md`.
+
 # HANDOFF — 2026-11-19 (producción `v1.0.0`, cierre del proyecto)
 
 - **Producción:** https://firebrick-cod-910257.hostingersite.com/ = tag `v1.0.0` (`26ea3b7`; `package.json` 1.0.0 en `d5ccad0`, mismo bundle `index-BXqdrcgB.js`). `main` = `d5ccad0`. Mismo `src/` y `tests/` que `ClxNode/KuyayPet` `main` (`cf01fe7`), donde el equipo fusionó #88–#95 y #99 el 19-nov.

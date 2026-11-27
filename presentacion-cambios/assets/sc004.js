@@ -23,7 +23,7 @@ window.SC004 = {
   kicker: 'Siguiente solicitud · implementada',
   code: 'SC-2026-004',
   title: 'Mejora de experiencia de usuario',
-  status: 'En producción (v1.1.0) · pendiente de decisión del Comité',
+  status: 'En producción (v1.1.1) · pendiente de decisión del Comité',
   line: 'Qué: integrar el rediseño v0.5 y corregir la auditoría UX. Por qué: 30 hallazgos (severidad 4 / 3 / 2 / 1 = 0 / 3 / 18 / 9), tres de ellos mayores.',
   notes: 'La siguiente solicitud es la SC-2026-004, mejora de experiencia de usuario. Se pidió integrar el rediseño visual v0.5 con la versión en producción y corregir los problemas de una auditoría con las diez heurísticas de Nielsen. La auditoría halló 30 problemas: ninguno catastrófico, tres de severidad 3, dieciocho de severidad 2 y nueve de severidad 1. Hoy está implementada y en producción como v1.1.0, pero el Comité todavía no decidió: lo vemos al final, con la desviación incluida.'
 };
@@ -82,9 +82,9 @@ window.SC004_SLIDES = [
     points: [
       { t: 'Antes: menú inferior claro y sin forma de deshacer.', pos: 94, fy: 50 },
       { t: 'Mitad y mitad: el mismo marco de teléfono en escritorio.', pos: 50, fy: 50 },
-      { t: 'Después: «Deshacer» y mejor contraste. Observación: en este marco la etiqueta «Perfil» del menú queda recortada.', pos: 6, fy: 50 }
+      { t: 'Después: «Deshacer» y mejor contraste. Observación: aquí «Perfil» sale recortada; se corrigió en v1.1.1.', pos: 6, fy: 50 }
     ],
-    notes: 'Lo mismo en escritorio, donde la app vive dentro de un marco de teléfono. Se ve el botón Deshacer y el menú más legible. Una observación honesta: en este marco la etiqueta Perfil del menú inferior queda recortada; no se corrigió en esta solicitud y quedó anotada en el expediente. Las dos capturas muestran mascotas distintas porque el orden de la baraja varía.'
+    notes: 'Lo mismo en escritorio, donde la app vive dentro de un marco de teléfono. Se ve el botón Deshacer y el menú más legible. Una observación honesta: en este marco la etiqueta Perfil del menú inferior quedaba recortada en v1.1.0; se corrigió el mismo día en v1.1.1, con una prueba nueva, y se volvió a pasar la suite completa: 135 de 135. Las dos capturas muestran mascotas distintas porque el orden de la baraja varía.'
   },
   {
     type: 'metrics', id: 'verificacion',
@@ -93,7 +93,7 @@ window.SC004_SLIDES = [
     metrics: [
       { n: '134', of: '134', t: 'Local', d: 'Vitest 51/51 · 130 previas + 4 nuevas' },
       { n: '134', of: '134', t: 'Vista previa /v2/', d: '2.ª corrida, 7,6 min · 1.ª: 133/134 (intermitente)' },
-      { n: '134', of: '134', t: 'Producción v1.1.0', d: '7,9 min · 1 worker · Chromium 390×844' }
+      { n: '135', of: '135', t: 'Producción v1.1.1', d: '7,9 min · 134 + prueba de la barra · v1.1.0: 134/134' }
     ],
     related: {
       t: 'Lighthouse 12 (antes → después)',
@@ -123,7 +123,7 @@ window.SC004_SLIDES = [
       { t: 'Auditoría y registro', m: '26 nov · 30 hallazgos' },
       { t: 'Integración y correcciones', m: '26–27 nov · rama y pruebas' },
       { t: 'Paso 1 · vista previa /v2/', m: '27 nov · 134/134' },
-      { t: 'Paso 2 · raíz v1.1.0', m: '27 nov · 134/134 · sha256' },
+      { t: 'Paso 2 · raíz v1.1.0 → v1.1.1', m: '27 nov · 134/134 → 135/135 · sha256' },
       { t: 'Decisión del Comité', m: 'Pendiente · firmas pendientes' }
     ],
     callout: {
