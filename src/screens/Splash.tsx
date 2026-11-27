@@ -61,7 +61,7 @@ export function Splash() {
       >
         <Logo />
       </motion.div>
-      <p className="relative z-10 mt-1 text-xs font-bold text-cocoa-400">Plataforma de conexión y adopción de mascotas</p>
+      <p className="relative z-10 mt-1 text-xs font-bold text-cocoa-600">Plataforma de conexión y adopción de mascotas</p>
       <motion.h1
         initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}

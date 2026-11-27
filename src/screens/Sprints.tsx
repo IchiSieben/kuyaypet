@@ -77,8 +77,8 @@ function IssueRow({ issue }: { issue: GhIssue }) {
       <a href={issue.html_url} target="_blank" rel="noreferrer" className="flex items-start gap-2.5 rounded-2xl px-2 py-2 hover:bg-white/80 hover:shadow-hairline">
         {done ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-sage" /> : <Circle size={16} className="mt-0.5 shrink-0 text-cocoa-300" />}
         <span className="min-w-0 flex-1">
-          <span className={`block text-sm font-semibold leading-snug ${done ? 'text-cocoa-400 line-through decoration-cocoa-300' : ''}`}>
-            <span className="mr-1.5 font-display text-cocoa-400">#{issue.number}</span>
+          <span className={`block text-sm font-semibold leading-snug ${done ? 'text-cocoa-600 line-through decoration-cocoa-300' : ''}`}>
+            <span className="mr-1.5 font-display text-cocoa-600">#{issue.number}</span>
             {issue.title}
           </span>
           <span className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -116,7 +116,7 @@ function MilestoneCard({ m, issues }: { m: GhMilestone; issues: GhIssue[] }) {
       <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-cocoa/[.08]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% completado`}>
         <motion.div className="h-full rounded-full bg-sage" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
       </div>
-      <p className="mt-1 text-right text-2xs font-bold text-cocoa-400">{pct}% cerrado</p>
+      <p className="mt-1 text-right text-2xs font-bold text-cocoa-600">{pct}% cerrado</p>
 
       {keys.map((k) => (
         <div key={k} className="mt-3">
@@ -128,7 +128,7 @@ function MilestoneCard({ m, issues }: { m: GhMilestone; issues: GhIssue[] }) {
           </ul>
         </div>
       ))}
-      {!issues.length && <p className="mt-3 px-2 text-sm text-cocoa-400">Sin issues en este hito.</p>}
+      {!issues.length && <p className="mt-3 px-2 text-sm text-cocoa-600">Sin issues en este hito.</p>}
     </article>
   );
 }

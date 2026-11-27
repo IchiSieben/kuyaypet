@@ -5,9 +5,9 @@ export default {
     extend: {
       colors: {
         cream: { DEFAULT: '#FFF8EE', 50: '#FFFCF7', 100: '#FFF3E2', 200: '#F9E6CC', 300: '#F0D4AE' },
-        cocoa: { DEFAULT: '#4A2E22', 900: '#2E1A12', 700: '#5E3B2B', 500: '#8A6553', 400: '#A4826F', 300: '#B89A8B', 200: '#D9C7BC' },
+        cocoa: { DEFAULT: '#4A2E22', 900: '#2E1A12', 700: '#5E3B2B', 600: '#70493A', 500: '#8A6553', 400: '#A4826F', 300: '#B89A8B', 200: '#D9C7BC' },
         terra: { DEFAULT: '#B5553A', 600: '#9C4630', 400: '#D2785C', 300: '#E39A82', 100: '#F8E1D8', 50: '#FCF1EC' },
-        coral: { DEFAULT: '#E4555F', 600: '#C9404A', 100: '#FDE3E4' },
+        coral: { DEFAULT: '#E4555F', 700: '#A93039', 600: '#C9404A', 100: '#FDE3E4' },
         sage: { DEFAULT: '#4F8A65', 600: '#3F7353', 100: '#E1EFE5' },
         honey: { DEFAULT: '#E9A23B', 600: '#C98621', 100: '#FBEFD9' },
         // Surface tiers: a layered, translucent system instead of flat tinted boxes.

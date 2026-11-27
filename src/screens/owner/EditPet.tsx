@@ -8,7 +8,7 @@ import { useCurrentUser } from '@/services/auth';
 import { processPhotoBatch, MAX_PET_PHOTOS } from '@/services/media';
 import { updatePublication } from '@/services/publications';
 import { toast } from '@/services/ui';
-import { usePet } from '@/services/pets';
+import { ageExact, usePet } from '@/services/pets';
 
 export function EditPet() {
   const { id } = useParams();
@@ -96,6 +96,7 @@ export function EditPet() {
                   Edad en meses
                 </label>
                 <input id="age" type="number" min={0} className="input tabular-nums" value={form.ageMonths} onChange={(e) => setForm({ ...form, ageMonths: Number(e.target.value) })} />
+                <p className="mt-1.5 text-xs text-cocoa-600">{form.ageMonths > 0 ? `Equivale a ${ageExact(form.ageMonths)}` : '1 año = 12 meses'}</p>
               </div>
             </Card>
             <Card className="mt-4 space-y-4 p-4">
@@ -118,7 +119,7 @@ export function EditPet() {
                 <textarea id="care" rows={2} className="input resize-none" value={form.specialCare} onChange={(e) => setForm({ ...form, specialCare: e.target.value })} />
               </div>
               {error && (
-                <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+                <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-700">
                   {error}
                 </p>
               )}
@@ -160,7 +161,7 @@ export function EditPet() {
                 </div>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
                 {photoError && (
-                  <p role="alert" className="mt-2 rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+                  <p role="alert" className="mt-2 rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-700">
                     {photoError}
                   </p>
                 )}

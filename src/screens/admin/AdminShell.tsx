@@ -53,7 +53,7 @@ export function AdminShell() {
                         <span
                           aria-hidden
                           className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-2xs font-extrabold tabular-nums ${
-                            t.badge === 'reports' ? 'bg-coral text-white' : 'bg-honey text-cocoa-900'
+                            t.badge === 'reports' ? 'bg-coral !bg-coral-600 text-white' : 'bg-honey text-cocoa-900'
                           }`}
                         >
                           {n}

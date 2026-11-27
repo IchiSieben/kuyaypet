@@ -119,7 +119,7 @@ export function PresenterPanel({ open: openProp, onOpenChange }: { open?: boolea
             toast({ title: guaranteed ? 'Match garantizado desactivado' : 'El próximo “Me gusta” será Match', emoji: '💘' });
           }}
           aria-pressed={guaranteed}
-          className={`pressable col-span-2 flex items-center justify-center gap-1.5 rounded-2xl py-2.5 text-sm font-bold ${guaranteed ? 'bg-coral text-white shadow-raised' : 'bg-coral-100/70 text-coral-600 shadow-hairline hover:bg-coral-100'}`}
+          className={`pressable col-span-2 flex items-center justify-center gap-1.5 rounded-2xl py-2.5 text-sm font-bold ${guaranteed ? 'bg-coral-600 text-white shadow-raised' : 'bg-coral-100/70 text-coral-600 shadow-hairline hover:bg-coral-100'}`}
         >
           <Heart size={16} fill={guaranteed ? 'currentColor' : 'none'} /> Match garantizado en la próxima carta {guaranteed ? '✓' : ''}
         </button>
@@ -166,7 +166,7 @@ export function PresenterPanel({ open: openProp, onOpenChange }: { open?: boolea
                 {h.done ? <CheckCircle2 size={16} className="shrink-0 text-sage" /> : <Circle size={16} className="shrink-0 text-cocoa-300" />}
                 <span className="w-12 shrink-0 font-display font-bold text-terra">{h.id}</span>
                 <span className="flex-1 truncate">{h.title}</span>
-                {devs ? <span className="truncate text-2xs text-cocoa-300">{devs}</span> : !h.done && <span className="text-2xs font-bold text-cocoa-300">F{h.phase}</span>}
+                {devs ? <span className="truncate text-2xs text-cocoa-600">{devs}</span> : !h.done && <span className="text-2xs font-bold text-cocoa-600">F{h.phase}</span>}
               </button>
             </li>
           );

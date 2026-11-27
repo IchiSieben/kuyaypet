@@ -115,7 +115,7 @@ function CoordinateForm({ petId }: { petId: string | undefined }) {
             <textarea id="msg" rows={3} className="input resize-none" placeholder={`Hola, me interesa adoptar a ${pet.name}. ¿Podemos coordinar una visita?`} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
           </div>
           {error && (
-            <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+            <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-700">
               {error}
             </p>
           )}

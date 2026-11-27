@@ -86,7 +86,7 @@ export function Historias() {
             <section key={role} className="mt-5">
               <div className="mb-2 flex items-baseline justify-between px-1">
                 <h2 className="text-lg font-bold">{role}</h2>
-                <span className="text-xs font-bold text-cocoa-400">{list.length}</span>
+                <span className="text-xs font-bold text-cocoa-600">{list.length}</span>
               </div>
               <ul className="space-y-2.5">
                 {list.map((r) => {
@@ -116,7 +116,7 @@ export function Historias() {
                         >
                           Issue <ExternalLink size={14} />
                         </a>
-                        {local && <span className="ml-auto truncate text-2xs text-cocoa-400">{local.route}</span>}
+                        {local && <span className="ml-auto truncate text-2xs text-cocoa-600">{local.route}</span>}
                       </div>
                     </li>
                   );
@@ -127,7 +127,7 @@ export function Historias() {
         })}
 
         {!loading && !error && rows.length > 0 && (
-          <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-2xs text-cocoa-400">
+          <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-2xs text-cocoa-600">
             {stale && <WifiOff size={12} />} Fuente: {REPO_URL}/blob/main/docs/historias-de-usuario.md
           </p>
         )}

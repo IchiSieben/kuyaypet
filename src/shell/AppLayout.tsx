@@ -59,11 +59,11 @@ export function AppLayout() {
             to="/notificaciones"
             data-tour="bell"
             aria-label={`Notificaciones${unread ? `, ${unread} sin leer` : ''}`}
-            className="pressable relative rounded-full bg-white p-2.5 shadow-soft hover:shadow-raised"
+            className="pressable relative rounded-full bg-white p-3 shadow-soft hover:shadow-raised"
           >
             <Bell size={20} />
             {unread > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1 text-2xs font-extrabold text-white ring-2 ring-cream">
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-coral !bg-coral-600 px-1 text-2xs font-extrabold text-white ring-2 ring-cream">
                 {unread > 9 ? '9+' : unread}
               </span>
             )}
@@ -84,8 +84,8 @@ export function AppLayout() {
                 to={to}
                 data-tour={tour}
                 className={({ isActive }) =>
-                  `group flex min-w-14 flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl px-1 py-1 text-2xs font-bold ${
-                    isActive ? 'text-terra' : 'text-cocoa-500 hover:text-cocoa-700'
+                  `group flex min-w-14 flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl px-1 py-1 text-xs font-bold ${
+                    isActive ? 'text-terra-600' : 'text-cocoa-600 hover:text-cocoa-900'
                   }`
                 }
               >

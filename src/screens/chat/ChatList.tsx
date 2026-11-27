@@ -57,7 +57,7 @@ export function ChatList() {
                     <span className="mt-0.5 flex items-center justify-between gap-3">
                       <span className={`line-clamp-2 text-sm leading-snug ${unread ? 'font-semibold text-cocoa-900' : 'text-cocoa-500'}`}>{last?.text ?? 'Inicia la conversación'}</span>
                       {unread > 0 && (
-                        <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-coral px-1.5 text-xs font-extrabold tabular-nums text-white">{unread}</span>
+                        <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-coral !bg-coral-600 px-1.5 text-xs font-extrabold tabular-nums text-white">{unread}</span>
                       )}
                     </span>
                   </span>
