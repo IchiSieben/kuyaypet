@@ -26,19 +26,21 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   icon: ReactNode;
   error?: boolean;
+  /** Short, field-level explanation shown under the input and linked with aria-describedby (UX-07). */
+  message?: string;
 }
 
-export function Field({ label, icon, error, type, id, className = '', ...rest }: FieldProps) {
+export function Field({ label, icon, error, message, type, id, className = '', ...rest }: FieldProps) {
   const [show, setShow] = useState(false);
   const isPassword = type === 'password';
   return (
     <div>
       <label htmlFor={id} className="label">
-        {label} <span className="text-coral">*</span>
+        {label} <span className="text-coral-600">*</span>
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-cocoa-300">{icon}</span>
-        <input id={id} type={isPassword && show ? 'text' : type} aria-invalid={error || undefined} className={`input pl-11 ${isPassword ? 'pr-12' : ''} ${className}`} {...rest} />
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-cocoa-500">{icon}</span>
+        <input id={id} type={isPassword && show ? 'text' : type} aria-invalid={error || undefined} aria-describedby={error && message ? `${id}-msg` : undefined} className={`input pl-11 ${isPassword ? 'pr-12' : ''} ${className}`} {...rest} />
         {isPassword && (
           <button
             type="button"
@@ -50,6 +52,11 @@ export function Field({ label, icon, error, type, id, className = '', ...rest }:
           </button>
         )}
       </div>
+      {error && message && (
+        <p id={`${id}-msg`} className="mt-1.5 text-sm font-semibold text-coral-700">
+          {message}
+        </p>
+      )}
     </div>
   );
 }
@@ -57,7 +64,7 @@ export function Field({ label, icon, error, type, id, className = '', ...rest }:
 /** Inline form error. Always role="alert" so assistive tech and the e2e suite can find it. */
 export function FormAlert({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+    <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-700">
       {children}
     </p>
   );

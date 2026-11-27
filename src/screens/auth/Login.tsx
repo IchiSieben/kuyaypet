@@ -17,7 +17,11 @@ export function Login() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const r = login(email, password);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) {
+      setError(r.error);
+      requestAnimationFrame(() => document.getElementById(!email.trim() ? 'email' : 'password')?.focus());
+      return;
+    }
     toast({ title: `¡Hola de nuevo, ${r.user.name.split(' ')[0]}!`, tone: 'success' });
     navigate(from && canAccess(r.user.role, from) ? from : (r.user.role === 'adopter' && !r.user.profile ? '/onboarding' : HOME_BY_ROLE[r.user.role]), { replace: true });
   };
@@ -26,8 +30,8 @@ export function Login() {
     <AuthShell title="Iniciar sesión" subtitle="Qué bueno verte otra vez 🐾" hu="HU-01">
       <form onSubmit={submit} noValidate>
         <Card className="space-y-4 p-4">
-          <Field id="email" label="Correo electrónico" type="email" icon={<Mail size={20} />} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="nombre@correo.com" error={!!error} />
-          <Field id="password" label="Contraseña" type="password" icon={<Lock size={20} />} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="Tu contraseña" error={!!error} />
+          <Field id="email" label="Correo electrónico" type="email" icon={<Mail size={20} />} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="nombre@correo.com" error={!!error && (!email.trim() || !!password)} message={email.trim() ? undefined : 'Escribe tu correo.'} />
+          <Field id="password" label="Contraseña" type="password" icon={<Lock size={20} />} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="Tu contraseña" error={!!error} message={password ? 'Revisa la contraseña o el correo.' : 'Escribe tu contraseña.'} />
           {error && <FormAlert>{error}</FormAlert>}
         </Card>
         <Button type="submit" size="lg" block className="mt-5">
