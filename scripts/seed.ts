@@ -658,14 +658,15 @@ adoptions.push({
 // ---------- NOTIFICATIONS ----------
 const notifications: any[] = [];
 let notifId = 1;
+const userName = (id: string): string => users.find((u) => u.id === id)?.name ?? 'El responsable';
 function pushNotif(n: any) {
   notifications.push({ id: `notif-${String(notifId++).padStart(3, '0')}`, ...n });
 }
 pushNotif({ userId: 'u-owner-demo', kind: 'interes', title: 'Nuevo interés', body: 'Alguien mostró interés en uno de tus peluditos.', read: false, createdAt: isoDaysAgo(1) });
 pushNotif({ userId: 'u-owner-demo', kind: 'solicitud', title: 'Solicitud de adopción', body: 'Tienes una solicitud pendiente de revisar.', read: false, createdAt: isoDaysAgo(2) });
 pushNotif({ userId: 'u-owner-demo', kind: 'interes', title: 'Nuevo interés', body: 'Recibiste un nuevo interés en tu publicación.', read: true, createdAt: isoDaysAgo(5) });
-pushNotif({ userId: 'u-adopter-demo', kind: 'match', title: '¡Tienes un nuevo Match!', body: 'Hiciste match con una mascota. ¡Escríbele!', read: false, createdAt: isoDaysAgo(8) });
-pushNotif({ userId: 'u-adopter-demo', kind: 'mensaje', title: 'Nuevo mensaje', body: 'Tienes un mensaje sin leer en tus chats.', read: false, createdAt: isoDaysAgo(1) });
+pushNotif({ userId: 'u-adopter-demo', kind: 'match', title: `¡Match con ${demoMatchPets[0].name}!`, body: `${userName(demoMatchPets[0].ownerId)} aceptó tu interés. ¡Escríbele para conocerlo!`, link: '/chats/t-001', actorId: demoMatchPets[0].ownerId, petId: demoMatchPets[0].id, read: false, createdAt: isoDaysAgo(8) });
+pushNotif({ userId: 'u-adopter-demo', kind: 'mensaje', title: `Nuevo mensaje sobre ${demoMatchPets[1].name}`, body: `Tienes un mensaje sin leer de ${userName(demoMatchPets[1].ownerId)} en tus chats.`, link: '/chats/t-002', actorId: demoMatchPets[1].ownerId, petId: demoMatchPets[1].id, read: false, createdAt: isoDaysAgo(1) });
 pushNotif({ userId: 'u-admin', kind: 'publicacion', title: 'Publicaciones por revisar', body: 'Hay mascotas nuevas esperando aprobación.', read: false, createdAt: isoDaysAgo(1) });
 
 // ---------- REPORTS ----------
