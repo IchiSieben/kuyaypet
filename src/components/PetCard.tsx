@@ -8,6 +8,9 @@ import { ageLabel, SPECIES_LABEL } from '@/services/pets';
 import { toast } from '@/services/ui';
 import type { Pet } from '@/types';
 
+/** Visual size stays 34 px; the invisible ::after grows the touch target to 46 px (UX-17). */
+const HIT = "after:absolute after:-inset-1.5 after:content-['']";
+
 export function FavoriteButton({ pet, className = '' }: { pet: Pet; className?: string }) {
   const user = useCurrentUser();
   const fav = useIsFavorite(user?.id, pet.id);
@@ -21,7 +24,7 @@ export function FavoriteButton({ pet, className = '' }: { pet: Pet; className?: 
       }}
       aria-pressed={fav}
       aria-label={fav ? `Quitar a ${pet.name} de favoritos` : `Agregar a ${pet.name} a favoritos`}
-      className={`pressable rounded-full bg-white/90 p-2 shadow-raised backdrop-blur hover:bg-white ${className}`}
+      className={`pressable ${/absolute/.test(className) ? '' : 'relative'} rounded-full bg-white/90 p-2 shadow-raised backdrop-blur hover:bg-white ${HIT} ${className}`}
     >
       <Heart size={18} className={fav ? 'fill-coral text-coral' : 'text-cocoa-500'} />
     </button>

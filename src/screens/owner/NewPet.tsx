@@ -7,6 +7,7 @@ import { DISTRICTS } from '@/data/districts';
 import { PERSONALITY_OPTIONS } from '@/data/petTags';
 import { useCurrentUser } from '@/services/auth';
 import { processPhotoBatch, MAX_PET_PHOTOS } from '@/services/media';
+import { ageExact } from '@/services/pets';
 import { createPublication, validateNewPet, type NewPetInput } from '@/services/publications';
 import { confirm, toast } from '@/services/ui';
 import type { Sex, Size, Species } from '@/types';
@@ -48,6 +49,13 @@ const FIELD_LABEL: Record<string, string> = {
   sex: 'Sexo',
   size: 'Tamaño',
   district: 'Distrito',
+};
+
+/** Input ids in on-screen order, to land the cursor on the first invalid field (UX-08). */
+const FIELD_ID: Record<string, string> = { name: 'name', breed: 'breed', ageMonths: 'age', district: 'district' };
+const focusFirstError = (errs: Record<string, string>) => {
+  const first = ['name', 'breed', 'ageMonths', 'district'].find((k) => errs[k]);
+  if (first) requestAnimationFrame(() => document.getElementById(FIELD_ID[first])?.focus());
 };
 
 const STEP_NAMES = ['Datos', 'Fotos', 'Detalles'];
@@ -104,7 +112,11 @@ export function NewPet() {
     if (step === 0) {
       const stepErrors = validateNewPet(form);
       const relevant = Object.fromEntries(Object.entries(stepErrors).filter(([k]) => STEP_FIELDS[0].includes(k as keyof NewPetInput)));
-      if (Object.keys(relevant).length > 0) return setErrors(relevant);
+      if (Object.keys(relevant).length > 0) {
+        setErrors(relevant);
+        focusFirstError(relevant as Record<string, string>);
+        return;
+      }
     }
     setErrors({});
     setStep((s) => Math.min(2, s + 1));
@@ -115,6 +127,7 @@ export function NewPet() {
     if (Object.keys(allErrors).length > 0) {
       setErrors(allErrors);
       setStep(0);
+      focusFirstError(allErrors as Record<string, string>);
       toast({ title: 'Faltan datos obligatorios', body: Object.keys(allErrors).map((k) => FIELD_LABEL[k] ?? k).join(', '), tone: 'error' });
       return;
     }
@@ -164,6 +177,7 @@ export function NewPet() {
                     Nombre *
                   </label>
                   <input id="name" className={`input ${errors.name ? 'ring-2 ring-coral' : ''}`} aria-invalid={!!errors.name} value={form.name} onChange={(e) => up({ name: e.target.value })} />
+                  {errors.name && <p id="name-err" className="mt-1.5 text-sm font-semibold text-coral-700">{errors.name}</p>}
                 </div>
                 <div>
                   <p className="label">Especie *</p>
@@ -180,12 +194,15 @@ export function NewPet() {
                     Raza *
                   </label>
                   <input id="breed" className={`input ${errors.breed ? 'ring-2 ring-coral' : ''}`} aria-invalid={!!errors.breed} value={form.breed} onChange={(e) => up({ breed: e.target.value })} placeholder="Ej. Mestizo, Labrador…" />
+                  {errors.breed && <p id="breed-err" className="mt-1.5 text-sm font-semibold text-coral-700">{errors.breed}</p>}
                 </div>
                 <div>
                   <label htmlFor="age" className="label">
                     Edad en meses *
                   </label>
                   <input id="age" type="number" min={0} className={`input tabular-nums ${errors.ageMonths ? 'ring-2 ring-coral' : ''}`} aria-invalid={!!errors.ageMonths} value={form.ageMonths} onChange={(e) => up({ ageMonths: Number(e.target.value) })} />
+                  <p className="mt-1.5 text-xs text-cocoa-600">{form.ageMonths > 0 ? `Equivale a ${ageExact(form.ageMonths)}` : '1 año = 12 meses'}</p>
+                  {errors.ageMonths && <p id="ageMonths-err" className="mt-1.5 text-sm font-semibold text-coral-700">{errors.ageMonths}</p>}
                 </div>
                 <div>
                   <p className="label">Sexo *</p>
@@ -225,9 +242,10 @@ export function NewPet() {
                       <option key={d.name}>{d.name}</option>
                     ))}
                   </select>
+                  {errors.district && <p id="district-err" className="mt-1.5 text-sm font-semibold text-coral-700">{errors.district}</p>}
                 </div>
                 {Object.keys(errors).length > 0 && (
-                  <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+                  <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-700">
                     Completa los campos obligatorios: {Object.keys(errors).map((k) => FIELD_LABEL[k] ?? k).join(', ')}.
                   </p>
                 )}
@@ -265,7 +283,7 @@ export function NewPet() {
                   </div>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
                   {photoError && (
-                    <p role="alert" className="mt-3 rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-600">
+                    <p role="alert" className="mt-3 rounded-2xl bg-coral-100 px-4 py-2.5 text-sm font-semibold text-coral-700">
                       {photoError}
                     </p>
                   )}
